@@ -1,0 +1,15 @@
+.auth-card:has(.terms) { min-height: 760px; }
+.strength { display: flex; align-items: center; gap: 10px; margin: -10px 0 15px; }
+.strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; }
+.strength-bars span { height: 3px; border-radius: 4px; background: #e8e8ef; }
+.strength-bars span.active.level-1 { background: #df6170; }
+.strength-bars span.active.level-2 { background: #dfa84f; }
+.strength-bars span.active.level-3 { background: #57ad82; }
+.strength-bars span.active.level-4 { background: #6558d9; }
+.strength small { color: #85879a; min-width: 56px; text-align: right; }
+.terms { margin: 2px 0 16px; font-size: 12px; }
+.terms-error { margin: -10px 0 12px; }
+
+@media (max-width: 680px) {
+  .auth-card:has(.terms) { min-height: 100vh; }
+}

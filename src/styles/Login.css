@@ -1,0 +1,4 @@
+/* Login-specific refinements */
+.form-options { animation: fadeUp .45s .12s ease-out both; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } }

@@ -1,0 +1,27 @@
+.dashboard-details {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.dashboard-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid #ececf2;
+  border-radius: 11px;
+  background: #fafafe;
+}
+
+.dashboard-details span {
+  color: #77798b;
+  font-size: 12px;
+}
+
+.dashboard-details strong {
+  color: #34364a;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
