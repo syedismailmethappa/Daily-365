@@ -3,7 +3,6 @@ import { ATTENDANCE_STATUS } from '../../utils/constants';
 import { getIsoWeekday, getMonthBounds, getMonthLabel } from '../../utils/date';
 
 const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
 const LEGEND_KEYS = ['present', 'absent', 'late', 'leave', 'holiday', 'half_day'];
 
 export default function AttendanceCalendar({
@@ -61,33 +60,43 @@ export default function AttendanceCalendar({
 
   return (
     <div>
-      <div className="calendar-header">
-        <strong style={{ fontFamily: 'var(--d365-font-display)', fontSize: 16 }}>
-          {getMonthLabel(year, monthIndex)}
-        </strong>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onPrevMonth} aria-label="Previous month">
-            <ChevronLeft size={15} /> Prev
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-base font-bold text-slate-900">{getMonthLabel(year, monthIndex)}</h3>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onPrevMonth}
+            aria-label="Previous month"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" /> Prev
           </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onNextMonth} aria-label="Next month">
-            Next <ChevronRight size={15} />
+          <button
+            type="button"
+            onClick={onNextMonth}
+            aria-label="Next month"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            Next <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
-      <div className="calendar-grid">
+      <div className="grid grid-cols-7 gap-1.5">
         {WEEKDAY_HEADERS.map((name) => (
-          <div key={name} className="calendar-weekday">{name}</div>
+          <div key={name} className="py-1.5 text-center text-[11px] font-semibold text-slate-400">
+            {name}
+          </div>
         ))}
         {cells.map((cell) => {
           if (cell.type === 'empty') {
-            return <div key={cell.key} className="calendar-cell empty" />;
+            return <div key={cell.key} className="min-h-[60px] sm:min-h-[74px]" />;
           }
           const selected = selectedDate === cell.dateKey;
           const style = cell.meta
             ? {
-                background: cell.meta.bg,
-                borderColor: selected ? '#2563eb' : cell.meta.border,
+                backgroundColor: cell.meta.bg,
+                borderColor: selected ? '#4f46e5' : cell.meta.border,
                 color: cell.meta.color,
               }
             : undefined;
@@ -95,26 +104,37 @@ export default function AttendanceCalendar({
             <button
               key={cell.key}
               type="button"
-              className={`calendar-cell ${selected ? 'selected' : ''}`}
               style={style}
               onClick={() => onSelectDate?.(cell.dateKey)}
               aria-label={`${cell.dateKey}${cell.label ? `: ${cell.label}` : ''}`}
+              className={`flex min-h-[60px] sm:min-h-[74px] flex-col justify-between rounded-lg border p-1.5 sm:p-2 text-left transition-all ${
+                selected
+                  ? 'border-indigo-600 ring-2 ring-indigo-600/20'
+                  : 'border-slate-200 bg-white hover:border-indigo-400'
+              }`}
             >
-              <span className="calendar-day-num" style={cell.isToday ? { textDecoration: 'underline' } : undefined}>
+              <span className={`text-xs font-semibold tabular-nums ${cell.isToday ? 'underline decoration-2 underline-offset-2' : ''}`}>
                 {cell.day}
               </span>
-              {cell.label && <span className="calendar-day-status">{cell.label}</span>}
+              {cell.label && (
+                <span className="truncate text-[10px] sm:text-[11px] font-semibold leading-tight">
+                  {cell.label}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
 
-      <div className="calendar-legend">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3.5 text-xs text-slate-600">
         {LEGEND_KEYS.map((key) => {
           const item = ATTENDANCE_STATUS[key];
           return (
-            <span key={key} className="legend-item">
-              <span className="legend-swatch" style={{ background: item.bg, borderColor: item.border }} />
+            <span key={key} className="inline-flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 rounded-sm border"
+                style={{ backgroundColor: item.bg, borderColor: item.border }}
+              />
               {item.label}
             </span>
           );

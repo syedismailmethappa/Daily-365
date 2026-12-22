@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children, requireAdmin = false }) {
@@ -6,8 +7,11 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
 
   if (loading) {
     return (
-      <main className="auth-shell">
-        <p className="loading-message" role="status">Checking your session...</p>
+      <main className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600" role="status">
+          <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+          <span>Loading your workspace...</span>
+        </div>
       </main>
     );
   }

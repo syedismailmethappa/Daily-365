@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -12,52 +14,68 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CalendarDays, Clock, FileBarChart2, UserPlus, Users } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  CalendarDays,
+  Check,
+  Clock,
+  UserPlus,
+  Users,
+  X,
+} from 'lucide-react';
 import AppShell from '../../components/layout/AppShell';
 import EmptyState from '../../components/common/EmptyState';
+import { SkeletonBlock, SkeletonCard } from '../../components/common/Skeleton';
 import { useAuth } from '../../context/AuthContext';
-import { fetchAttendanceRange } from '../../services/attendanceService';
+import { useToast } from '../../context/ToastContext';
+import { fetchAttendanceRange, fetchAuditLogs } from '../../services/attendanceService';
 import { fetchDepartments, fetchEmployees } from '../../services/employeeService';
 import { fetchLeaveRequests, reviewLeaveRequest } from '../../services/leaveService';
-import { fetchHolidays } from '../../services/settingsService';
 import { ATTENDANCE_STATUS, formatLeaveTypeLabel, formatStatusLabel } from '../../utils/constants';
 import {
-  countWorkingDays,
-  formatMinutes,
+  formatDateTime,
+  formatDisplayDate,
   formatShortDate,
   formatTime,
   getMonthBounds,
   toDateKey,
 } from '../../utils/date';
 
-const PIE_COLORS = ['#16a34a', '#b45309', '#dc2626', '#2563eb'];
+const DEPT_COLORS = ['#4f46e5', '#0ea5e9', '#16a34a', '#f59e0b', '#64748b', '#8b5cf6'];
+
+function getGreeting(timeZone) {
+  try {
+    const hour = Number(
+      new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hour12: false }).format(new Date()),
+    );
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  } catch {
+    return 'Welcome back';
+  }
+}
 
 export default function AdminDashboard() {
-  const { configured, schemaMissing, timezone } = useAuth();
+  const { profile, companySettings, configured, schemaMissing, timezone } = useAuth();
+  const { toast } = useToast();
   const todayKey = toDateKey(new Date(), timezone);
   const nowDate = new Date(`${todayKey}T12:00:00Z`);
   const defaultYear = nowDate.getUTCFullYear();
   const defaultMonth = nowDate.getUTCMonth();
-
-  const [selectedDate, setSelectedDate] = useState(todayKey);
-  const [selectedMonth, setSelectedMonth] = useState(`${defaultYear}-${String(defaultMonth + 1).padStart(2, '0')}`);
-  const [filterEmployee, setFilterEmployee] = useState('all');
-  const [filterDepartment, setFilterDepartment] = useState('all');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
+  const { startDate, endDate, daysInMonth } = getMonthBounds(defaultYear, defaultMonth);
+  const monthPrefix = `${defaultYear}-${String(defaultMonth + 1).padStart(2, '0')}`;
 
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [monthAttendance, setMonthAttendance] = useState([]);
-  const [holidays, setHolidays] = useState([]);
-  const [pendingLeaves, setPendingLeaves] = useState([]);
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [actionMessage, setActionMessage] = useState('');
   const [reviewingId, setReviewingId] = useState(null);
-
-  const [yearNum, monthNum] = selectedMonth.split('-').map(Number);
-  const { startDate, endDate, daysInMonth } = getMonthBounds(yearNum, monthNum - 1);
 
   const loadData = useCallback(async () => {
     if (!configured || schemaMissing) {
@@ -67,24 +85,24 @@ export default function AdminDashboard() {
     setLoading(true);
     setError('');
     try {
-      const [empList, deptList, attList, holidayList, leaveList] = await Promise.all([
+      const [empList, deptList, attList, allLeaves, logs] = await Promise.all([
         fetchEmployees(),
         fetchDepartments(),
         fetchAttendanceRange({ startDate, endDate }),
-        fetchHolidays(yearNum),
-        fetchLeaveRequests({ status: 'pending' }),
+        fetchLeaveRequests(),
+        fetchAuditLogs(8).catch(() => []),
       ]);
       setEmployees(empList);
       setDepartments(deptList);
       setMonthAttendance(attList);
-      setHolidays(holidayList);
-      setPendingLeaves(leaveList);
+      setLeaveRequests(allLeaves);
+      setAuditLogs(logs);
     } catch (err) {
       setError(err?.message || 'Unable to load dashboard metrics.');
     } finally {
       setLoading(false);
     }
-  }, [configured, schemaMissing, startDate, endDate, yearNum]);
+  }, [configured, schemaMissing, startDate, endDate]);
 
   useEffect(() => {
     loadData();
@@ -95,247 +113,261 @@ export default function AdminDashboard() {
     [employees],
   );
 
-  const holidaySet = useMemo(() => new Set(holidays.map((h) => h.holiday_date)), [holidays]);
-
-  const dayRecords = useMemo(
-    () => monthAttendance.filter((row) => row.work_date === selectedDate),
-    [monthAttendance, selectedDate],
+  const pendingLeaves = useMemo(
+    () => leaveRequests.filter((item) => item.status === 'pending'),
+    [leaveRequests],
   );
 
-  const stats = useMemo(() => {
-    const totalEmployees = activeEmployees.length;
-    const byEmp = new Map(dayRecords.map((row) => [row.employee_id, row]));
-    let presentCount = 0;
-    let lateCount = 0;
-    let leaveCount = 0;
-    let halfDayCount = 0;
+  const upcomingLeaves = useMemo(
+    () => leaveRequests
+      .filter((item) => item.status === 'approved' && item.end_date >= todayKey)
+      .sort((a, b) => a.start_date.localeCompare(b.start_date))
+      .slice(0, 5),
+    [leaveRequests, todayKey],
+  );
 
+  const todayStats = useMemo(() => {
+    const todayRows = monthAttendance.filter((row) => row.work_date === todayKey);
+    const byEmp = new Map(todayRows.map((r) => [r.employee_id, r]));
+    let present = 0;
+    let late = 0;
+    let onLeave = 0;
     for (const emp of activeEmployees) {
       const rec = byEmp.get(emp.id);
       if (!rec) continue;
-      if (rec.status === 'present') presentCount += 1;
+      if (rec.status === 'present' || rec.status === 'half_day') present += 1;
       else if (rec.status === 'late') {
-        presentCount += 1;
-        lateCount += 1;
-      } else if (rec.status === 'half_day') {
-        presentCount += 1;
-        halfDayCount += 1;
-      } else if (rec.status === 'leave') {
-        leaveCount += 1;
-      }
+        present += 1;
+        late += 1;
+      } else if (rec.status === 'leave') onLeave += 1;
     }
-
-    const absentCount = Math.max(0, totalEmployees - presentCount - leaveCount);
-    const eligible = Math.max(0, totalEmployees - leaveCount);
-    const attendancePct = eligible > 0 ? Math.round((presentCount / eligible) * 100) : 0;
-
-    // Month-level working day average
-    const effectiveEnd = endDate < todayKey ? endDate : todayKey;
-    const scheduledDays = effectiveEnd >= startDate ? countWorkingDays(startDate, effectiveEnd, [1, 2, 3, 4, 5, 6], holidaySet) : 0;
-
+    const absent = Math.max(0, activeEmployees.length - present - onLeave);
+    const eligible = Math.max(0, activeEmployees.length - onLeave);
+    const rate = eligible > 0 ? Math.round((present / eligible) * 100) : 0;
     return {
-      totalEmployees,
-      presentCount,
-      absentCount,
-      leaveCount,
-      lateCount,
-      halfDayCount,
-      attendancePct,
-      scheduledDays,
+      total: activeEmployees.length,
+      present,
+      absent,
+      late,
+      onLeave,
+      rate,
+      pendingCount: pendingLeaves.length,
     };
-  }, [activeEmployees, dayRecords, startDate, endDate, todayKey, holidaySet]);
+  }, [activeEmployees, monthAttendance, todayKey, pendingLeaves.length]);
 
-  const overviewPieData = useMemo(() => [
-    { name: 'Present (On Time)', value: Math.max(0, stats.presentCount - stats.lateCount) },
-    { name: 'Late', value: stats.lateCount },
-    { name: 'Absent', value: stats.absentCount },
-    { name: 'On Leave', value: stats.leaveCount },
-  ].filter((item) => item.value > 0), [stats]);
-
-  const monthlyBarData = useMemo(() => {
-    const grouped = new Map();
-    for (let d = 1; d <= daysInMonth; d += 1) {
-      const key = `${selectedMonth}-${String(d).padStart(2, '0')}`;
-      grouped.set(key, { day: String(d), present: 0, late: 0, leave: 0 });
+  const weeklyChartData = useMemo(() => {
+    const days = [];
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = new Date(`${todayKey}T12:00:00Z`);
+      d.setUTCDate(d.getUTCDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const label = new Intl.DateTimeFormat('en-IN', { weekday: 'short', timeZone: 'UTC' }).format(d);
+      const dayRows = monthAttendance.filter((r) => r.work_date === key);
+      days.push({
+        day: label,
+        present: dayRows.filter((r) => r.status === 'present' || r.status === 'half_day').length,
+        late: dayRows.filter((r) => r.status === 'late').length,
+        leave: dayRows.filter((r) => r.status === 'leave').length,
+      });
     }
-    for (const row of monthAttendance) {
-      const bucket = grouped.get(row.work_date);
-      if (!bucket) continue;
-      if (row.status === 'present' || row.status === 'half_day') bucket.present += 1;
-      else if (row.status === 'late') bucket.late += 1;
-      else if (row.status === 'leave') bucket.leave += 1;
-    }
-    return Array.from(grouped.values());
-  }, [monthAttendance, selectedMonth, daysInMonth]);
+    return days;
+  }, [monthAttendance, todayKey]);
 
-  const recentActivity = useMemo(
-    () => monthAttendance
+  const trendChartData = useMemo(() => {
+    const buckets = [];
+    for (let d = 1; d <= Math.min(daysInMonth, Number(todayKey.slice(8, 10)) || daysInMonth); d += 1) {
+      const key = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+      const rows = monthAttendance.filter((r) => r.work_date === key);
+      const present = rows.filter((r) => ['present', 'late', 'half_day'].includes(r.status)).length;
+      buckets.push({ day: String(d), attendance: present });
+    }
+    return buckets;
+  }, [monthAttendance, monthPrefix, daysInMonth, todayKey]);
+
+  const departmentChartData = useMemo(() => {
+    const counts = new Map();
+    for (const emp of activeEmployees) {
+      const name = departments.find((d) => d.id === emp.department_id)?.name || 'Unassigned';
+      counts.set(name, (counts.get(name) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, value]) => ({ name, value }));
+  }, [activeEmployees, departments]);
+
+  const recentActivity = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return monthAttendance
       .filter((row) => row.check_in_at)
-      .slice()
+      .filter((row) => {
+        if (!q) return true;
+        return `${row.profile?.full_name || ''} ${row.profile?.department?.name || ''}`.toLowerCase().includes(q);
+      })
       .sort((a, b) => new Date(b.check_in_at) - new Date(a.check_in_at))
-      .slice(0, 6),
-    [monthAttendance],
-  );
-
-  const filteredTableRows = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    return monthAttendance.filter((row) => {
-      if (selectedDate && row.work_date !== selectedDate && filterStatus === 'all' && filterEmployee === 'all') {
-        return false;
-      }
-      if (filterEmployee !== 'all' && row.employee_id !== filterEmployee) return false;
-      if (filterDepartment !== 'all' && row.profile?.department_id !== filterDepartment) return false;
-      if (filterStatus !== 'all' && row.status !== filterStatus) return false;
-      if (query) {
-        const hay = `${row.profile?.full_name || ''} ${row.profile?.employee_id || ''} ${row.profile?.department?.name || ''}`.toLowerCase();
-        if (!hay.includes(query)) return false;
-      }
-      return true;
-    });
-  }, [monthAttendance, selectedDate, filterEmployee, filterDepartment, filterStatus, searchTerm]);
+      .slice(0, 6);
+  }, [monthAttendance, searchTerm]);
 
   const handleQuickReview = async (leaveRequest, decision) => {
     setReviewingId(leaveRequest.id);
-    setActionMessage('');
-    setError('');
     try {
       await reviewLeaveRequest({ leaveRequest, decision, comment: '' });
-      setActionMessage(`Leave request for ${leaveRequest.profile?.full_name || 'employee'} ${decision}.`);
+      toast.success(`Leave request ${decision} for ${leaveRequest.profile?.full_name || 'employee'}.`);
       await loadData();
     } catch (err) {
-      setError(err?.message || 'Unable to update leave request.');
+      toast.error(err?.message || 'Unable to update leave request.');
     } finally {
       setReviewingId(null);
     }
   };
 
+  const displayName = profile?.full_name?.split(' ')[0] || 'Admin';
+  const orgName = companySettings?.company_name || 'Employee Portal';
+
   return (
-    <AppShell searchValue={searchTerm} onSearchChange={setSearchTerm}>
-      <div className="page-header">
+    <AppShell pageTitle="Dashboard" searchValue={searchTerm} onSearchChange={setSearchTerm}>
+      {/* Welcome header */}
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="page-title">Admin Dashboard</h1>
-          <p className="page-subtitle">Live company attendance overview · {timezone}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            {getGreeting(timezone)}, {displayName}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {orgName} · {formatDisplayDate(new Date(), timezone)}
+          </p>
         </div>
-        <div className="page-actions">
-          <Link to="/employees?invite=1" className="btn btn-primary">
-            <UserPlus size={16} /> Invite Employee
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/reports"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+          >
+            <BarChart3 className="h-4 w-4 text-slate-500" />
+            Reports
           </Link>
-          <Link to="/reports" className="btn btn-secondary">
-            <FileBarChart2 size={16} /> Reports
+          <Link
+            to="/employees?invite=1"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-[13px] font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 transition-colors whitespace-nowrap"
+          >
+            <UserPlus className="h-4 w-4" />
+            Invite Employee
           </Link>
         </div>
       </div>
 
-      {error && <div className="alert alert-error">{error}</div>}
-      {actionMessage && <div className="alert alert-success">{actionMessage}</div>}
+      {error && (
+        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+      )}
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-label">Total Employees</span>
-          <span className="stat-value">{loading ? '—' : stats.totalEmployees}</span>
-          <span className="stat-note">Active staff records</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Present Today</span>
-          <span className="stat-value" style={{ color: '#16a34a' }}>{loading ? '—' : stats.presentCount}</span>
-          <span className="stat-note">{formatShortDate(selectedDate, timezone)}</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Absent Today</span>
-          <span className="stat-value" style={{ color: '#dc2626' }}>{loading ? '—' : stats.absentCount}</span>
-          <span className="stat-note">Not checked in</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Employees on Leave</span>
-          <span className="stat-value" style={{ color: '#2563eb' }}>{loading ? '—' : stats.leaveCount}</span>
-          <span className="stat-note">Approved leave</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Late Arrivals</span>
-          <span className="stat-value" style={{ color: '#b45309' }}>{loading ? '—' : stats.lateCount}</span>
-          <span className="stat-note">Past threshold</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Attendance Percentage</span>
-          <span className="stat-value">{loading ? '—' : `${stats.attendancePct}%`}</span>
-          <span className="stat-note">{stats.scheduledDays} scheduled days this month</span>
-        </div>
-      </div>
-
-      <div className="grid-main-side">
-        <section className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Monthly Attendance Trend</h2>
-              <p className="card-subtitle">Daily present, late, and leave counts for {selectedMonth}</p>
+      {/* 4 Primary KPI Cards */}
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {loading ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : (
+          <>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-medium text-slate-500">Total Employees</span>
+                <Users className="h-4 w-4 text-indigo-600" />
+              </div>
+              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{todayStats.total}</p>
+              <p className="mt-1 text-xs text-slate-500">{departments.length} department(s)</p>
             </div>
-            <input
-              type="month"
-              className="input"
-              style={{ width: 165 }}
-              value={selectedMonth}
-              onChange={(event) => {
-                setSelectedMonth(event.target.value);
-                if (!event.target.value) return;
-                setSelectedDate(`${event.target.value}-01`);
-              }}
-              aria-label="Filter month"
-            />
+
+            <div className="rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-medium text-slate-500">Present Today</span>
+                <Clock className="h-4 w-4 text-emerald-600" />
+              </div>
+              <p className="mt-3 text-3xl font-bold tracking-tight text-emerald-600 tabular-nums">{todayStats.present}</p>
+              <p className="mt-1 text-xs text-slate-500">{todayStats.late} late · {todayStats.rate}% attendance</p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-medium text-slate-500">Absent Today</span>
+                <Users className="h-4 w-4 text-red-500" />
+              </div>
+              <p className="mt-3 text-3xl font-bold tracking-tight text-red-600 tabular-nums">{todayStats.absent}</p>
+              <p className="mt-1 text-xs text-slate-500">{todayStats.onLeave} on approved leave</p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-medium text-slate-500">Pending Leave Requests</span>
+                <CalendarDays className="h-4 w-4 text-amber-500" />
+              </div>
+              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{todayStats.pendingCount}</p>
+              <Link to="/leave" className="mt-1 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                Review requests →
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Charts row 1: Weekly Attendance + Department Distribution */}
+      <div className="mb-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-[15px] font-semibold text-slate-900">Weekly attendance overview</h2>
+              <p className="text-xs text-slate-500">Last 7 days breakdown across active employees</p>
+            </div>
           </div>
-          {monthAttendance.length === 0 && !loading ? (
-            <EmptyState
-              icon={Clock}
-              title="No attendance records for this month"
-              description="Attendance activity will appear here as employees check in."
-            />
+          {loading ? (
+            <SkeletonBlock height="h-[250px]" />
+          ) : monthAttendance.length === 0 ? (
+            <EmptyState icon={Clock} title="No weekly attendance yet" description="Charts will populate automatically once employees check in." />
           ) : (
-            <div style={{ width: '100%', height: 260 }}>
+            <div className="h-[250px] w-full">
               <ResponsiveContainer>
-                <BarChart data={monthlyBarData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                <BarChart data={weeklyChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: '#e2e8f0' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12 }} />
-                  <Bar dataKey="present" name="Present" stackId="a" fill="#2563eb" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="late" name="Late" stackId="a" fill="#d97706" />
-                  <Bar dataKey="leave" name="On Leave" stackId="a" fill="#64748b" radius={[3, 3, 0, 0]} />
+                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', fontSize: 12 }} />
+                  <Bar dataKey="present" name="Present" stackId="a" fill="#4f46e5" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="late" name="Late" stackId="a" fill="#f59e0b" />
+                  <Bar dataKey="leave" name="On leave" stackId="a" fill="#94a3b8" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
         </section>
 
-        <section className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Attendance Overview</h2>
-              <p className="card-subtitle">Status distribution for {formatShortDate(selectedDate, timezone)}</p>
-            </div>
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-4">
+            <h2 className="text-[15px] font-semibold text-slate-900">Department distribution</h2>
+            <p className="text-xs text-slate-500">Active headcount by team</p>
           </div>
-          {overviewPieData.length === 0 ? (
-            <EmptyState icon={Users} title="No employees tracked yet" description="Invite employees to start tracking daily attendance." />
+          {loading ? (
+            <SkeletonBlock height="h-[250px]" />
+          ) : departmentChartData.length === 0 ? (
+            <EmptyState icon={Users} title="No departments yet" description="Add employees and departments to see team distribution." />
           ) : (
             <div>
-              <div style={{ width: '100%', height: 195 }}>
+              <div className="h-[180px] w-full">
                 <ResponsiveContainer>
                   <PieChart>
-                    <Pie data={overviewPieData} dataKey="value" nameKey="name" innerRadius={52} outerRadius={78} paddingAngle={2}>
-                      {overviewPieData.map((entry, idx) => (
-                        <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                    <Pie data={departmentChartData} dataKey="value" nameKey="name" innerRadius={50} outerRadius={74} paddingAngle={3}>
+                      {departmentChartData.map((entry, idx) => (
+                        <Cell key={entry.name} fill={DEPT_COLORS[idx % DEPT_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12 }} />
+                    <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', fontSize: 12 }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12 }}>
-                {overviewPieData.map((item, idx) => (
-                  <div key={item.name} style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
-                    <span>
-                      <span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, background: PIE_COLORS[idx % PIE_COLORS.length], marginRight: 6 }} />
-                      {item.name}
+              <div className="mt-3 space-y-2 text-xs">
+                {departmentChartData.slice(0, 5).map((item, idx) => (
+                  <div key={item.name} className="flex items-center justify-between text-slate-600">
+                    <span className="flex items-center gap-2 truncate">
+                      <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: DEPT_COLORS[idx % DEPT_COLORS.length] }} />
+                      <span className="truncate">{item.name}</span>
                     </span>
-                    <strong className="tabular">{item.value}</strong>
+                    <span className="font-semibold text-slate-900 tabular-nums">{item.value}</span>
                   </div>
                 ))}
               </div>
@@ -344,27 +376,109 @@ export default function AdminDashboard() {
         </section>
       </div>
 
-      <div className="grid-2">
-        <section className="card">
-          <div className="card-header">
-            <h2 className="card-title">Recent Check-in Activity</h2>
-            <Link to="/attendance" className="meta-inline" style={{ color: '#2563eb', fontWeight: 600 }}>View all</Link>
+      {/* Trends line chart */}
+      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[15px] font-semibold text-slate-900">Employee attendance trends</h2>
+            <p className="text-xs text-slate-500">Daily active check-ins throughout {monthPrefix}</p>
+          </div>
+          <Link to="/reports" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+            Open full analytics →
+          </Link>
+        </div>
+        {loading ? (
+          <SkeletonBlock height="h-[220px]" />
+        ) : trendChartData.length === 0 ? (
+          <EmptyState icon={Activity} title="No trend data yet" description="Daily check-in trends will appear once records exist for this month." />
+        ) : (
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer>
+              <AreaChart data={trendChartData} margin={{ top: 8, right: 12, left: -24, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="indigoTrend" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', fontSize: 12 }} />
+                <Area type="monotone" dataKey="attendance" name="Checked in" stroke="#4f46e5" strokeWidth={2} fill="url(#indigoTrend)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </section>
+
+      {/* Bottom 2x2 operational panels */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {/* Pending approvals */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold text-slate-900">Pending approvals</h2>
+            <Link to="/leave" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">View all</Link>
+          </div>
+          {pendingLeaves.length === 0 ? (
+            <EmptyState icon={CalendarDays} title="All caught up" description="No leave requests waiting for review." />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {pendingLeaves.slice(0, 5).map((req) => (
+                <div key={req.id} className="flex items-start justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{req.profile?.full_name || 'Employee'}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {formatLeaveTypeLabel(req.leave_type)} · {req.number_of_days}d · {formatShortDate(req.start_date, timezone)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={reviewingId === req.id}
+                      onClick={() => handleQuickReview(req, 'approved')}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      <Check className="h-3.5 w-3.5" /> Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={reviewingId === req.id}
+                      onClick={() => handleQuickReview(req, 'rejected')}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                    >
+                      <X className="h-3.5 w-3.5" /> Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Recent attendance activity */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold text-slate-900">Recent attendance activity</h2>
+            <Link to="/attendance" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Open log</Link>
           </div>
           {recentActivity.length === 0 ? (
-            <EmptyState icon={Clock} title="No recent check-ins" description="Check-ins will be listed in real time." />
+            <EmptyState icon={Clock} title="No recent check-ins" description="Live employee check-ins will appear here." />
           ) : (
-            <div>
+            <div className="divide-y divide-slate-100">
               {recentActivity.map((item) => (
-                <div key={item.id} className="list-item">
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{item.profile?.full_name || 'Employee'}</div>
-                    <div className="meta-inline">
+                <div key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-900">{item.profile?.full_name || 'Employee'}</p>
+                    <p className="text-xs text-slate-500">
                       {item.profile?.department?.name || 'Unassigned'} · {formatShortDate(item.work_date, timezone)}
-                    </div>
+                    </p>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div className="mono" style={{ fontSize: 13 }}>{formatTime(item.check_in_at, timezone)}</div>
-                    <span className="status-text" style={{ color: ATTENDANCE_STATUS[item.status]?.color }}>
+                  <div className="shrink-0 text-right">
+                    <p className="font-[var(--font-mono)] text-xs font-medium text-slate-900 tabular-nums">
+                      {formatTime(item.check_in_at, timezone)}
+                    </p>
+                    <span className="text-xs font-semibold" style={{ color: ATTENDANCE_STATUS[item.status]?.color }}>
                       {formatStatusLabel(item.status)}
                     </span>
                   </div>
@@ -374,140 +488,60 @@ export default function AdminDashboard() {
           )}
         </section>
 
-        <section className="card">
-          <div className="card-header">
-            <h2 className="card-title">Pending Leave Requests</h2>
-            <Link to="/leave" className="meta-inline" style={{ color: '#2563eb', fontWeight: 600 }}>Manage all</Link>
+        {/* Upcoming leaves */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold text-slate-900">Upcoming leaves</h2>
+            <Link to="/leave" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Calendar</Link>
           </div>
-          {pendingLeaves.length === 0 ? (
-            <EmptyState icon={CalendarDays} title="All caught up" description="No pending leave requests awaiting review." />
+          {upcomingLeaves.length === 0 ? (
+            <EmptyState icon={CalendarDays} title="No upcoming leaves" description="Approved future leave schedules will be listed here." />
           ) : (
-            <div>
-              {pendingLeaves.slice(0, 5).map((req) => (
-                <div key={req.id} className="list-item" style={{ alignItems: 'flex-start' }}>
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{req.profile?.full_name || 'Employee'}</div>
-                    <div className="meta-inline">
-                      {formatLeaveTypeLabel(req.leave_type)} · {req.number_of_days}d · {formatShortDate(req.start_date, timezone)}
-                    </div>
+            <div className="divide-y divide-slate-100">
+              {upcomingLeaves.map((item) => (
+                <div key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-900">{item.profile?.full_name || 'Employee'}</p>
+                    <p className="text-xs text-slate-500">{formatLeaveTypeLabel(item.leave_type)}</p>
                   </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button
-                      type="button"
-                      className="btn btn-success btn-sm"
-                      disabled={reviewingId === req.id}
-                      onClick={() => handleQuickReview(req, 'approved')}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      disabled={reviewingId === req.id}
-                      onClick={() => handleQuickReview(req, 'rejected')}
-                    >
-                      Reject
-                    </button>
+                  <div className="shrink-0 text-right text-xs text-slate-600 tabular-nums">
+                    {formatShortDate(item.start_date, timezone)} · {item.number_of_days}d
                   </div>
                 </div>
               ))}
             </div>
           )}
         </section>
+
+        {/* Recent employee activities (audit logs) */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold text-slate-900">Recent employee activities</h2>
+            <Link to="/attendance" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Audit log</Link>
+          </div>
+          {auditLogs.length === 0 ? (
+            <EmptyState icon={Activity} title="No activity logs yet" description="Actions such as check-ins, leave updates, and edits appear here." />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {auditLogs.slice(0, 5).map((log) => (
+                <div key={log.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-900">
+                      {log.actor?.full_name || log.actor?.email || 'System'}
+                    </p>
+                    <p className="text-xs text-slate-500 capitalize">
+                      {String(log.action || '').replace(/_/g, ' ')}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-[var(--font-mono)] text-[11px] text-slate-400 tabular-nums">
+                    {formatDateTime(log.created_at, timezone)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
-
-      <section className="card">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Employee Attendance</h2>
-            <p className="card-subtitle">Filter attendance records by date, employee, department, or status</p>
-          </div>
-        </div>
-
-        <div className="filter-bar">
-          <div className="form-group" style={{ width: 165 }}>
-            <label htmlFor="dash-date">Date</label>
-            <input id="dash-date" type="date" className="input" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
-          </div>
-          <div className="form-group" style={{ minWidth: 170 }}>
-            <label htmlFor="dash-emp">Employee</label>
-            <select id="dash-emp" className="select" value={filterEmployee} onChange={(e) => setFilterEmployee(e.target.value)}>
-              <option value="all">All employees</option>
-              {employees.map((emp) => (
-                <option key={emp.id} value={emp.id}>{emp.full_name || emp.email}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group" style={{ minWidth: 160 }}>
-            <label htmlFor="dash-dept">Department</label>
-            <select id="dash-dept" className="select" value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)}>
-              <option value="all">All departments</option>
-              {departments.map((dept) => (
-                <option key={dept.id} value={dept.id}>{dept.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group" style={{ minWidth: 150 }}>
-            <label htmlFor="dash-status">Status</label>
-            <select id="dash-status" className="select" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
-              <option value="all">All statuses</option>
-              {Object.entries(ATTENDANCE_STATUS).map(([key, item]) => (
-                <option key={key} value={key}>{item.label}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {loading ? (
-          <div>
-            <div className="skeleton-row" />
-            <div className="skeleton-row" />
-            <div className="skeleton-row" />
-          </div>
-        ) : filteredTableRows.length === 0 ? (
-          <EmptyState
-            icon={Users}
-            title="No matching attendance records"
-            description="Adjust filters or select another date to view records."
-          />
-        ) : (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Employee</th>
-                  <th>Department</th>
-                  <th>Date</th>
-                  <th>Check In</th>
-                  <th>Check Out</th>
-                  <th className="num">Work Hours</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredTableRows.slice(0, 50).map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{row.profile?.full_name || 'Employee'}</div>
-                      <div className="meta-inline">{row.profile?.employee_id || row.profile?.email}</div>
-                    </td>
-                    <td>{row.profile?.department?.name || '—'}</td>
-                    <td className="tabular">{formatShortDate(row.work_date, timezone)}</td>
-                    <td className="mono">{formatTime(row.check_in_at, timezone)}</td>
-                    <td className="mono">{formatTime(row.check_out_at, timezone)}</td>
-                    <td className="num mono">{formatMinutes(row.total_work_minutes)}</td>
-                    <td>
-                      <span className="status-text" style={{ color: ATTENDANCE_STATUS[row.status]?.color }}>
-                        {formatStatusLabel(row.status)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
     </AppShell>
   );
 }

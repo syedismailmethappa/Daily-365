@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, CalendarDays, Plus } from 'lucide-react';
+import { CalendarClock, CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react';
 import AppShell from '../../components/layout/AppShell';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
+import { SkeletonRow } from '../../components/common/Skeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { fetchDepartments } from '../../services/employeeService';
 import {
   deleteHoliday,
@@ -14,7 +16,13 @@ import {
   saveWorkSchedule,
 } from '../../services/settingsService';
 import { WEEKDAYS } from '../../utils/constants';
-import { formatMinutes, formatShortDate, formatTimeOfDay, getScheduledWorkMinutes, toDateKey } from '../../utils/date';
+import {
+  formatMinutes,
+  formatShortDate,
+  formatTimeOfDay,
+  getScheduledWorkMinutes,
+  toDateKey,
+} from '../../utils/date';
 
 const EMPTY_SCHEDULE = {
   name: '',
@@ -30,8 +38,19 @@ const EMPTY_SCHEDULE = {
   is_default: false,
 };
 
+const HOLIDAY_TYPE_BADGES = {
+  public: 'bg-indigo-50 text-indigo-700 ring-indigo-600/15',
+  company: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
+  optional: 'bg-amber-50 text-amber-700 ring-amber-600/15',
+};
+
+const inputCls =
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-50 disabled:text-slate-500';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-slate-700';
+
 export default function SchedulesPage() {
   const { configured, schemaMissing, timezone } = useAuth();
+  const { toast } = useToast();
   const currentYear = Number(toDateKey(new Date(), timezone).slice(0, 4));
   const [tab, setTab] = useState('schedules');
   const [holidayYear, setHolidayYear] = useState(currentYear);
@@ -42,7 +61,6 @@ export default function SchedulesPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   const [schedModal, setSchedModal] = useState(null);
   const [holidayModal, setHolidayModal] = useState(null);
@@ -86,21 +104,36 @@ export default function SchedulesPage() {
   const handleSaveSchedule = async (event) => {
     event.preventDefault();
     if (!schedModal.weekly_working_days.length) {
-      setError('Select at least one weekly working day.');
+      const msg = 'Select at least one weekly working day.';
+      setError(msg);
+      toast.error(msg);
       return;
     }
     setSaving(true);
     setError('');
-    setSuccess('');
     try {
       await saveWorkSchedule(schedModal);
       setSchedModal(null);
-      setSuccess('Work schedule saved.');
+      toast.success('Work schedule saved.');
       await loadData();
     } catch (err) {
-      setError(err?.message || 'Unable to save schedule.');
+      const msg = err?.message || 'Unable to save schedule.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeleteSchedule = async (sched) => {
+    try {
+      await deleteWorkSchedule(sched.id);
+      toast.success(`Deleted "${sched.name}".`);
+      await loadData();
+    } catch (err) {
+      const msg = err?.message || 'Unable to delete schedule.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -108,107 +141,211 @@ export default function SchedulesPage() {
     event.preventDefault();
     setSaving(true);
     setError('');
-    setSuccess('');
     try {
       await saveHoliday(holidayModal);
       setHolidayModal(null);
-      setSuccess('Holiday saved.');
+      toast.success('Holiday saved.');
       await loadData();
     } catch (err) {
-      setError(err?.message || 'Unable to save holiday.');
+      const msg = err?.message || 'Unable to save holiday.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
+  const handleDeleteHoliday = async (hol) => {
+    try {
+      await deleteHoliday(hol.id);
+      toast.success(`Removed "${hol.name}".`);
+      await loadData();
+    } catch (err) {
+      const msg = err?.message || 'Unable to delete holiday.';
+      setError(msg);
+      toast.error(msg);
+    }
+  };
+
   return (
     <AppShell>
-      <div className="page-header">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="page-title">Work Schedules & Holidays</h1>
-          <p className="page-subtitle">Configure shift timings, breaks, grace periods, late thresholds, and company holidays</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Work Schedules &amp; Holidays</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Configure shift timings, unpaid breaks, grace periods, late thresholds, and company holidays.
+          </p>
         </div>
-        <div className="page-actions">
+        <div className="flex items-center gap-2.5">
           {tab === 'schedules' ? (
-            <button type="button" className="btn btn-primary" onClick={() => setSchedModal({ ...EMPTY_SCHEDULE })} disabled={!configured || schemaMissing}>
-              <Plus size={16} /> New Schedule
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => setSchedModal({ ...EMPTY_SCHEDULE })}
+              disabled={!configured || schemaMissing}
+            >
+              <Plus className="h-4 w-4" /> New Schedule
             </button>
           ) : (
-            <button type="button" className="btn btn-primary" onClick={() => setHolidayModal({ name: '', holiday_date: `${holidayYear}-01-01`, holiday_type: 'public', description: '' })} disabled={!configured || schemaMissing}>
-              <Plus size={16} /> Add Holiday
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() =>
+                setHolidayModal({
+                  name: '',
+                  holiday_date: `${holidayYear}-01-01`,
+                  holiday_type: 'public',
+                  description: '',
+                })
+              }
+              disabled={!configured || schemaMissing}
+            >
+              <Plus className="h-4 w-4" /> Add Holiday
             </button>
           )}
         </div>
       </div>
 
-      {error && <div className="alert alert-error">{error}</div>}
-      {success && <div className="alert alert-success">{success}</div>}
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {error}
+        </div>
+      )}
 
-      <div className="tabs">
-        <button type="button" className={`tab-btn ${tab === 'schedules' ? 'active' : ''}`} onClick={() => setTab('schedules')}>
-          Work Schedules ({schedules.length})
+      <div className="mb-5 inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+        <button
+          type="button"
+          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
+            tab === 'schedules'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+          onClick={() => setTab('schedules')}
+        >
+          <CalendarClock className="h-4 w-4" />
+          Work Schedules
+          <span className="tabular-nums text-xs text-slate-400">{schedules.length}</span>
         </button>
-        <button type="button" className={`tab-btn ${tab === 'holidays' ? 'active' : ''}`} onClick={() => setTab('holidays')}>
-          Holidays ({holidays.length})
+        <button
+          type="button"
+          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
+            tab === 'holidays'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+          onClick={() => setTab('holidays')}
+        >
+          <CalendarDays className="h-4 w-4" />
+          Holidays
+          <span className="tabular-nums text-xs text-slate-400">{holidays.length}</span>
         </button>
       </div>
 
       {tab === 'schedules' ? (
-        <section className="card">
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           {loading ? (
-            <div><div className="skeleton-row" /><div className="skeleton-row" /></div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <tbody className="divide-y divide-slate-100">
+                  <SkeletonRow cols={7} />
+                  <SkeletonRow cols={7} />
+                  <SkeletonRow cols={7} />
+                </tbody>
+              </table>
+            </div>
           ) : schedules.length === 0 ? (
-            <EmptyState icon={CalendarClock} title="No work schedules" description="Create a schedule to define working hours and attendance rules." />
+            <EmptyState
+              icon={CalendarClock}
+              title="No work schedules"
+              description="Create a schedule to define working hours, breaks, and attendance rules."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setSchedModal({ ...EMPTY_SCHEDULE })}
+                  disabled={!configured || schemaMissing}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Create schedule
+                </button>
+              }
+            />
           ) : (
-            <div className="table-wrap">
-              <table className="data-table">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr>
-                    <th>Schedule Name</th>
-                    <th>Shift Time</th>
-                    <th className="num">Break</th>
-                    <th className="num">Net Hours</th>
-                    <th>Working Days</th>
-                    <th className="num">Grace / Late</th>
-                    <th className="num">Actions</th>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th className="whitespace-nowrap px-5 py-3">Schedule Name</th>
+                    <th className="whitespace-nowrap px-4 py-3">Shift Time</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-right">Break</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-right">Net Hours</th>
+                    <th className="whitespace-nowrap px-4 py-3">Working Days</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-right">Grace / Late</th>
+                    <th className="whitespace-nowrap px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100">
                   {schedules.map((sched) => (
-                    <tr key={sched.id}>
-                      <td>
-                        <div style={{ fontWeight: 600 }}>{sched.name}</div>
-                        <div className="meta-inline">
-                          {sched.is_default ? 'Company Default' : (sched.department?.name || 'Custom')}
+                    <tr key={sched.id} className="transition-colors hover:bg-slate-50/70">
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-slate-900">{sched.name}</div>
+                        <div className="mt-0.5 text-xs text-slate-500">
+                          {sched.is_default ? 'Company Default' : sched.department?.name || 'Custom'}
                           {sched.is_overnight ? ' · Overnight' : ''}
                         </div>
                       </td>
-                      <td className="mono">{formatTimeOfDay(sched.start_time)} – {formatTimeOfDay(sched.end_time)}</td>
-                      <td className="num tabular">{sched.break_duration_minutes}m</td>
-                      <td className="num mono">{formatMinutes(getScheduledWorkMinutes(sched))}</td>
-                      <td>
-                        {WEEKDAYS.filter((d) => (sched.weekly_working_days || []).includes(d.iso)).map((d) => d.short).join(', ')}
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[13px] text-slate-700 tabular-nums">
+                        {formatTimeOfDay(sched.start_time)} – {formatTimeOfDay(sched.end_time)}
                       </td>
-                      <td className="num tabular">{sched.grace_period_minutes}m / {sched.late_threshold_minutes}m</td>
-                      <td className="num">
-                        <div style={{ display: 'inline-flex', gap: 6 }}>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSchedModal({ ...sched, department_id: sched.department_id || '' })}>
-                            Edit
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right text-slate-600 tabular-nums">
+                        {sched.break_duration_minutes}m
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[13px] font-medium text-slate-900 tabular-nums">
+                        {formatMinutes(getScheduledWorkMinutes(sched))}
+                      </td>
+                      <td className="px-4 py-3.5 text-slate-600">
+                        <div className="flex flex-wrap gap-1">
+                          {WEEKDAYS.map((d) => {
+                            const isOn = (sched.weekly_working_days || []).includes(d.iso);
+                            return (
+                              <span
+                                key={d.iso}
+                                className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                                  isOn
+                                    ? 'bg-indigo-50 text-indigo-700'
+                                    : 'bg-slate-50 text-slate-300'
+                                }`}
+                              >
+                                {d.short.slice(0, 2)}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right text-slate-600 tabular-nums">
+                        {sched.grace_period_minutes}m / {sched.late_threshold_minutes}m
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                            onClick={() =>
+                              setSchedModal({ ...sched, department_id: sched.department_id || '' })
+                            }
+                          >
+                            <Pencil className="h-3.5 w-3.5" /> Edit
                           </button>
                           {!sched.is_default && (
                             <button
                               type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={async () => {
-                                try {
-                                  await deleteWorkSchedule(sched.id);
-                                  await loadData();
-                                } catch (err) {
-                                  setError(err?.message || 'Unable to delete schedule.');
-                                }
-                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:border-red-200 hover:bg-red-50"
+                              onClick={() => handleDeleteSchedule(sched)}
+                              aria-label={`Delete ${sched.name}`}
                             >
-                              Delete
+                              <Trash2 className="h-3.5 w-3.5" /> Delete
                             </button>
                           )}
                         </div>
@@ -221,50 +358,86 @@ export default function SchedulesPage() {
           )}
         </section>
       ) : (
-        <section className="card">
-          <div className="filter-bar">
-            <div className="form-group" style={{ width: 130 }}>
-              <label htmlFor="hol-year">Year</label>
-              <input id="hol-year" type="number" className="input tabular" value={holidayYear} onChange={(e) => setHolidayYear(Number(e.target.value) || currentYear)} />
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 px-5 py-4">
+            <div className="w-36">
+              <label htmlFor="hol-year" className={labelCls}>
+                Calendar Year
+              </label>
+              <input
+                id="hol-year"
+                type="number"
+                className={`${inputCls} tabular-nums`}
+                value={holidayYear}
+                onChange={(e) => setHolidayYear(Number(e.target.value) || currentYear)}
+              />
             </div>
+            <p className="text-xs text-slate-500">
+              Holidays are automatically excluded from attendance percentage calculations.
+            </p>
           </div>
-          {holidays.length === 0 ? (
-            <EmptyState icon={CalendarDays} title={`No holidays listed for ${holidayYear}`} description="Add public or company holidays so attendance percentages exclude non-working days." />
+
+          {loading ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <tbody className="divide-y divide-slate-100">
+                  <SkeletonRow cols={5} />
+                  <SkeletonRow cols={5} />
+                </tbody>
+              </table>
+            </div>
+          ) : holidays.length === 0 ? (
+            <EmptyState
+              icon={CalendarDays}
+              title={`No holidays listed for ${holidayYear}`}
+              description="Add public or company holidays so attendance percentages exclude non-working days."
+            />
           ) : (
-            <div className="table-wrap">
-              <table className="data-table">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr>
-                    <th>Holiday</th>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th>Description</th>
-                    <th className="num">Actions</th>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th className="whitespace-nowrap px-5 py-3">Holiday</th>
+                    <th className="whitespace-nowrap px-4 py-3">Date</th>
+                    <th className="whitespace-nowrap px-4 py-3">Type</th>
+                    <th className="whitespace-nowrap px-4 py-3">Description</th>
+                    <th className="whitespace-nowrap px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100">
                   {holidays.map((hol) => (
-                    <tr key={hol.id}>
-                      <td style={{ fontWeight: 600 }}>{hol.name}</td>
-                      <td className="tabular">{formatShortDate(hol.holiday_date, timezone)}</td>
-                      <td style={{ textTransform: 'capitalize' }}>{hol.holiday_type}</td>
-                      <td>{hol.description || '—'}</td>
-                      <td className="num">
-                        <div style={{ display: 'inline-flex', gap: 6 }}>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setHolidayModal({ ...hol })}>Edit</button>
+                    <tr key={hol.id} className="transition-colors hover:bg-slate-50/70">
+                      <td className="px-5 py-3.5 font-semibold text-slate-900">{hol.name}</td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-700 tabular-nums">
+                        {formatShortDate(hol.holiday_date, timezone)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5">
+                        <span
+                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ring-1 ring-inset ${
+                            HOLIDAY_TYPE_BADGES[hol.holiday_type] ||
+                            'bg-slate-50 text-slate-700 ring-slate-600/15'
+                          }`}
+                        >
+                          {hol.holiday_type}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-slate-600">{hol.description || '—'}</td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={async () => {
-                              try {
-                                await deleteHoliday(hol.id);
-                                await loadData();
-                              } catch (err) {
-                                setError(err?.message || 'Unable to delete holiday.');
-                              }
-                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                            onClick={() => setHolidayModal({ ...hol })}
                           >
-                            Delete
+                            <Pencil className="h-3.5 w-3.5" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:border-red-200 hover:bg-red-50"
+                            onClick={() => handleDeleteHoliday(hol)}
+                            aria-label={`Delete ${hol.name}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Delete
                           </button>
                         </div>
                       </td>
@@ -280,77 +453,174 @@ export default function SchedulesPage() {
       {schedModal && (
         <Modal
           title={schedModal.id ? 'Edit Work Schedule' : 'Create Work Schedule'}
+          description="Define shift hours, breaks, and grace thresholds."
           onClose={() => setSchedModal(null)}
           footer={
             <>
-              <button type="button" className="btn btn-secondary" onClick={() => setSchedModal(null)}>Cancel</button>
-              <button type="submit" form="sched-form" className="btn btn-primary" disabled={saving}>
+              <button
+                type="button"
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                onClick={() => setSchedModal(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="sched-form"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                disabled={saving}
+              >
                 {saving ? 'Saving...' : 'Save Schedule'}
               </button>
             </>
           }
         >
-          <form id="sched-form" className="form-grid" onSubmit={handleSaveSchedule}>
-            <div className="form-group full">
-              <label>Schedule name</label>
-              <input className="input" required value={schedModal.name} onChange={(e) => setSchedModal({ ...schedModal, name: e.target.value })} />
+          <form id="sched-form" className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={handleSaveSchedule}>
+            <div className="sm:col-span-2">
+              <label htmlFor="sched-name" className={labelCls}>Schedule name</label>
+              <input
+                id="sched-name"
+                className={inputCls}
+                placeholder="e.g. General Shift"
+                required
+                value={schedModal.name}
+                onChange={(e) => setSchedModal({ ...schedModal, name: e.target.value })}
+              />
             </div>
-            <div className="form-group">
-              <label>Start time</label>
-              <input type="time" className="input" required value={schedModal.start_time.slice(0, 5)} onChange={(e) => setSchedModal({ ...schedModal, start_time: e.target.value })} />
+            <div>
+              <label htmlFor="sched-start" className={labelCls}>Start time</label>
+              <input
+                id="sched-start"
+                type="time"
+                className={`${inputCls} tabular-nums`}
+                required
+                value={schedModal.start_time.slice(0, 5)}
+                onChange={(e) => setSchedModal({ ...schedModal, start_time: e.target.value })}
+              />
             </div>
-            <div className="form-group">
-              <label>End time</label>
-              <input type="time" className="input" required value={schedModal.end_time.slice(0, 5)} onChange={(e) => setSchedModal({ ...schedModal, end_time: e.target.value })} />
+            <div>
+              <label htmlFor="sched-end" className={labelCls}>End time</label>
+              <input
+                id="sched-end"
+                type="time"
+                className={`${inputCls} tabular-nums`}
+                required
+                value={schedModal.end_time.slice(0, 5)}
+                onChange={(e) => setSchedModal({ ...schedModal, end_time: e.target.value })}
+              />
             </div>
-            <div className="form-group">
-              <label>Unpaid break (minutes)</label>
-              <input type="number" min="0" max="240" className="input" value={schedModal.break_duration_minutes} onChange={(e) => setSchedModal({ ...schedModal, break_duration_minutes: e.target.value })} />
+            <div>
+              <label htmlFor="sched-break" className={labelCls}>Unpaid break (minutes)</label>
+              <input
+                id="sched-break"
+                type="number"
+                min="0"
+                max="240"
+                className={`${inputCls} tabular-nums`}
+                value={schedModal.break_duration_minutes}
+                onChange={(e) =>
+                  setSchedModal({ ...schedModal, break_duration_minutes: e.target.value })
+                }
+              />
             </div>
-            <div className="form-group">
-              <label>Grace period (minutes)</label>
-              <input type="number" min="0" max="120" className="input" value={schedModal.grace_period_minutes} onChange={(e) => setSchedModal({ ...schedModal, grace_period_minutes: e.target.value })} />
+            <div>
+              <label htmlFor="sched-grace" className={labelCls}>Grace period (minutes)</label>
+              <input
+                id="sched-grace"
+                type="number"
+                min="0"
+                max="120"
+                className={`${inputCls} tabular-nums`}
+                value={schedModal.grace_period_minutes}
+                onChange={(e) =>
+                  setSchedModal({ ...schedModal, grace_period_minutes: e.target.value })
+                }
+              />
             </div>
-            <div className="form-group">
-              <label>Late threshold (minutes)</label>
-              <input type="number" min="0" max="240" className="input" value={schedModal.late_threshold_minutes} onChange={(e) => setSchedModal({ ...schedModal, late_threshold_minutes: e.target.value })} />
+            <div>
+              <label htmlFor="sched-late" className={labelCls}>Late threshold (minutes)</label>
+              <input
+                id="sched-late"
+                type="number"
+                min="0"
+                max="240"
+                className={`${inputCls} tabular-nums`}
+                value={schedModal.late_threshold_minutes}
+                onChange={(e) =>
+                  setSchedModal({ ...schedModal, late_threshold_minutes: e.target.value })
+                }
+              />
             </div>
-            <div className="form-group">
-              <label>Half-day threshold (minutes)</label>
-              <input type="number" min="60" max="720" className="input" value={schedModal.half_day_threshold_minutes} onChange={(e) => setSchedModal({ ...schedModal, half_day_threshold_minutes: e.target.value })} />
+            <div>
+              <label htmlFor="sched-half" className={labelCls}>Half-day threshold (minutes)</label>
+              <input
+                id="sched-half"
+                type="number"
+                min="60"
+                max="720"
+                className={`${inputCls} tabular-nums`}
+                value={schedModal.half_day_threshold_minutes}
+                onChange={(e) =>
+                  setSchedModal({ ...schedModal, half_day_threshold_minutes: e.target.value })
+                }
+              />
             </div>
-            <div className="form-group full">
-              <label>Assign to department (optional)</label>
-              <select className="select" value={schedModal.department_id || ''} onChange={(e) => setSchedModal({ ...schedModal, department_id: e.target.value })}>
+            <div className="sm:col-span-2">
+              <label htmlFor="sched-dept" className={labelCls}>Assign to department (optional)</label>
+              <select
+                id="sched-dept"
+                className={inputCls}
+                value={schedModal.department_id || ''}
+                onChange={(e) => setSchedModal({ ...schedModal, department_id: e.target.value })}
+              >
                 <option value="">None (company or employee level)</option>
-                {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
               </select>
             </div>
-            <div className="form-group full">
-              <label>Weekly working days</label>
-              <div className="weekday-picker">
+            <div className="sm:col-span-2">
+              <span className={labelCls}>Weekly working days</span>
+              <div className="flex flex-wrap gap-2">
                 {WEEKDAYS.map((day) => {
                   const active = schedModal.weekly_working_days.includes(day.iso);
                   return (
-                    <button key={day.iso} type="button" className={`weekday-chip ${active ? 'active' : ''}`} onClick={() => toggleWorkingDay(day.iso)}>
+                    <button
+                      key={day.iso}
+                      type="button"
+                      onClick={() => toggleWorkingDay(day.iso)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
                       {day.short}
                     </button>
                   );
                 })}
               </div>
             </div>
-            <div className="form-group">
-              <label className="checkbox-row">
-                <input type="checkbox" checked={schedModal.is_overnight} onChange={(e) => setSchedModal({ ...schedModal, is_overnight: e.target.checked })} />
-                Overnight shift (crosses midnight)
-              </label>
-            </div>
-            <div className="form-group">
-              <label className="checkbox-row">
-                <input type="checkbox" checked={schedModal.is_default} onChange={(e) => setSchedModal({ ...schedModal, is_default: e.target.checked })} />
-                Default company schedule
-              </label>
-            </div>
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                checked={schedModal.is_overnight}
+                onChange={(e) => setSchedModal({ ...schedModal, is_overnight: e.target.checked })}
+              />
+              Overnight shift
+            </label>
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                checked={schedModal.is_default}
+                onChange={(e) => setSchedModal({ ...schedModal, is_default: e.target.checked })}
+              />
+              Default company schedule
+            </label>
           </form>
         </Modal>
       )}
@@ -358,36 +628,75 @@ export default function SchedulesPage() {
       {holidayModal && (
         <Modal
           title={holidayModal.id ? 'Edit Holiday' : 'Add Holiday'}
+          description="Public and company holidays are excluded from working day totals."
           onClose={() => setHolidayModal(null)}
+          maxWidth="max-w-lg"
           footer={
             <>
-              <button type="button" className="btn btn-secondary" onClick={() => setHolidayModal(null)}>Cancel</button>
-              <button type="submit" form="hol-form" className="btn btn-primary" disabled={saving}>
+              <button
+                type="button"
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                onClick={() => setHolidayModal(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="hol-form"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                disabled={saving}
+              >
                 {saving ? 'Saving...' : 'Save Holiday'}
               </button>
             </>
           }
         >
-          <form id="hol-form" className="form-grid" onSubmit={handleSaveHoliday}>
-            <div className="form-group full">
-              <label>Holiday name</label>
-              <input className="input" required value={holidayModal.name} onChange={(e) => setHolidayModal({ ...holidayModal, name: e.target.value })} />
+          <form id="hol-form" className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={handleSaveHoliday}>
+            <div className="sm:col-span-2">
+              <label htmlFor="hol-name" className={labelCls}>Holiday name</label>
+              <input
+                id="hol-name"
+                className={inputCls}
+                placeholder="e.g. Independence Day"
+                required
+                value={holidayModal.name}
+                onChange={(e) => setHolidayModal({ ...holidayModal, name: e.target.value })}
+              />
             </div>
-            <div className="form-group">
-              <label>Date</label>
-              <input type="date" className="input" required value={holidayModal.holiday_date} onChange={(e) => setHolidayModal({ ...holidayModal, holiday_date: e.target.value })} />
+            <div>
+              <label htmlFor="hol-date" className={labelCls}>Date</label>
+              <input
+                id="hol-date"
+                type="date"
+                className={`${inputCls} tabular-nums`}
+                required
+                value={holidayModal.holiday_date}
+                onChange={(e) => setHolidayModal({ ...holidayModal, holiday_date: e.target.value })}
+              />
             </div>
-            <div className="form-group">
-              <label>Type</label>
-              <select className="select" value={holidayModal.holiday_type} onChange={(e) => setHolidayModal({ ...holidayModal, holiday_type: e.target.value })}>
+            <div>
+              <label htmlFor="hol-type" className={labelCls}>Type</label>
+              <select
+                id="hol-type"
+                className={inputCls}
+                value={holidayModal.holiday_type}
+                onChange={(e) => setHolidayModal({ ...holidayModal, holiday_type: e.target.value })}
+              >
                 <option value="public">Public</option>
                 <option value="company">Company</option>
                 <option value="optional">Optional</option>
               </select>
             </div>
-            <div className="form-group full">
-              <label>Description</label>
-              <textarea className="textarea" value={holidayModal.description || ''} onChange={(e) => setHolidayModal({ ...holidayModal, description: e.target.value })} />
+            <div className="sm:col-span-2">
+              <label htmlFor="hol-desc" className={labelCls}>Description</label>
+              <textarea
+                id="hol-desc"
+                rows={3}
+                className={inputCls}
+                placeholder="Optional notes for employees"
+                value={holidayModal.description || ''}
+                onChange={(e) => setHolidayModal({ ...holidayModal, description: e.target.value })}
+              />
             </div>
           </form>
         </Modal>

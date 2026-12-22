@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Loader2, Mail } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import PasswordField from '../components/PasswordField';
 import StatusMessage from '../components/StatusMessage';
 import { useAuth } from '../context/AuthContext';
 import { getAuthErrorMessage } from '../lib/authErrors';
 import { isValidEmail } from '../lib/validation';
-import '../styles/Login.css';
 
 export default function Login() {
   const { signIn, resendSignupVerification, configured, initializationError } = useAuth();
@@ -68,38 +68,121 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout eyebrow="Daily 365" title="Sign in to your account" subtitle="Enter your work credentials to access Daily 365.">
-      {!configured && <StatusMessage type="error" message="Authentication is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY." />}
-      {initializationError && <StatusMessage type="error" message={`Could not restore your session: ${initializationError}`} />}
+    <AuthLayout
+      eyebrow="Employee Portal"
+      title="Welcome back"
+      subtitle="Sign in with your work email to manage attendance, leaves, and team schedules."
+    >
+      {!configured && (
+        <StatusMessage
+          type="error"
+          message="Authentication is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY."
+        />
+      )}
+      {initializationError && (
+        <StatusMessage type="error" message={`Could not restore your session: ${initializationError}`} />
+      )}
       <StatusMessage type="success" message={notice} />
       <StatusMessage type="success" message={verificationNotice} />
       <StatusMessage type="error" message={formError} />
-      <form onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="email">Email address</label>
-          <div className={`input-wrap ${errors.email ? 'has-error' : ''}`}>
-            <input id="email" type="email" value={form.email} onChange={(event) => { setForm({ ...form, email: event.target.value }); setErrors({ ...errors, email: '' }); setVerificationNeeded(false); setVerificationNotice(''); }} placeholder="you@company.com" autoComplete="email" aria-invalid={Boolean(errors.email)} />
+
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <div className="space-y-1.5">
+          <label htmlFor="email" className="block text-[13px] font-medium text-slate-300">
+            Work email
+          </label>
+          <div
+            className={`flex h-11 items-center rounded-lg border bg-[#080B16] transition-all ${
+              errors.email
+                ? 'border-red-500/70 focus-within:border-red-400 focus-within:ring-3 focus-within:ring-red-500/20'
+                : 'border-white/10 hover:border-white/20 focus-within:border-indigo-500 focus-within:ring-3 focus-within:ring-indigo-500/20'
+            }`}
+          >
+            <Mail className="ml-3.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            <input
+              id="email"
+              type="email"
+              value={form.email}
+              onChange={(event) => {
+                setForm({ ...form, email: event.target.value });
+                setErrors({ ...errors, email: '' });
+                setVerificationNeeded(false);
+                setVerificationNotice('');
+              }}
+              placeholder="name@company.com"
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email)}
+              className="h-full w-full border-0 bg-transparent px-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none"
+            />
           </div>
-          {errors.email && <p className="field-error">{errors.email}</p>}
+          {errors.email && <p className="text-xs text-red-400">{errors.email}</p>}
         </div>
-        <PasswordField id="password" label="Password" value={form.password} onChange={(event) => { setForm({ ...form, password: event.target.value }); setErrors({ ...errors, password: '' }); }} placeholder="Enter your password" error={errors.password} visible={showPassword} onToggle={() => setShowPassword(!showPassword)} />
-        <div className="form-options">
-          <label className="checkbox"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /><span />Remember me</label>
-          <Link to="/forgot-password">Forgot password?</Link>
+
+        <PasswordField
+          id="password"
+          label="Password"
+          value={form.password}
+          onChange={(event) => {
+            setForm({ ...form, password: event.target.value });
+            setErrors({ ...errors, password: '' });
+          }}
+          placeholder="Enter your password"
+          error={errors.password}
+          visible={showPassword}
+          onToggle={() => setShowPassword(!showPassword)}
+        />
+
+        <div className="flex items-center justify-between pt-0.5 text-[13px]">
+          <label className="flex items-center gap-2 text-slate-400 select-none">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="h-4 w-4 rounded border-white/20 bg-[#080B16] accent-indigo-500"
+            />
+            Remember me
+          </label>
+          <Link to="/forgot-password" className="font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+            Forgot password?
+          </Link>
         </div>
-        <button className="primary-button" type="submit" disabled={loading || !configured}>
-          {loading ? <><span className="spinner" /> Signing in...</> : 'Sign in'}
+
+        <button
+          type="submit"
+          disabled={loading || !configured}
+          className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1220] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            'Sign in'
+          )}
         </button>
       </form>
+
       {verificationNeeded && (
-        <p className="verification-prompt">
+        <p className="mt-4 text-center text-[13px] text-slate-400">
           Didn't receive a verification email?{' '}
-          <button className="verification-link" type="button" onClick={resendVerification} disabled={loading}>
+          <button
+            type="button"
+            onClick={resendVerification}
+            disabled={loading}
+            className="font-semibold text-indigo-400 hover:text-indigo-300 disabled:opacity-60"
+          >
             Resend it
           </button>
         </p>
       )}
-      <p className="auth-switch">New to Daily 365? <Link to="/signup">Create an account</Link></p>
+
+      <p className="mt-6 text-center text-[13px] text-slate-400">
+        Don't have an account?{' '}
+        <Link to="/signup" className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors">
+          Create account
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

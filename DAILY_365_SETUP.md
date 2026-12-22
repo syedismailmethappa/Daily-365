@@ -45,7 +45,7 @@ All subsequent signups are always assigned the `employee` role by the database t
 
 ## 4. Deploy Supabase Edge Functions (Brevo & Employee Invites)
 
-Install and link the Supabase CLI, set your server-side secrets, and deploy both functions:
+Set your server-side secrets once using the Supabase CLI:
 
 ```bash
 supabase login
@@ -55,7 +55,7 @@ supabase secrets set \
   BREVO_API_KEY=your_brevo_api_key \
   BREVO_SENDER_EMAIL=noreply@yourcompany.com \
   BREVO_SENDER_NAME="Daily 365" \
-  APP_URL=https://your-frontend-url.example
+  APP_URL=https://syedismailmethappa.github.io/mohammed
 
 supabase functions deploy send-email
 supabase functions deploy invite-employee
@@ -63,13 +63,43 @@ supabase functions deploy invite-employee
 
 Note: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically by Supabase inside Edge Functions.
 
-## 5. Authentication URL Configuration
+## 5. GitHub Pages & GitHub Actions Deployment
 
-In **Supabase Dashboard → Authentication → URL Configuration**, add your deployed domain and preview URL to **Redirect URLs**:
-- `https://your-frontend-url.example/**`
-- `http://localhost:3000/**`
+In your GitHub repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 
-## 6. Security Verification Checklist
+Then go to **Settings → Secrets and variables → Actions** and add these **Repository secrets**:
+
+| Secret | Used by | Description |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | `deploy.yml` | Your Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | `deploy.yml` | Your public Supabase anon/publishable key |
+| `SUPABASE_ACCESS_TOKEN` | `supabase-functions.yml` | Optional — Supabase personal access token for automated Edge Function deploys |
+| `SUPABASE_PROJECT_REF` | `supabase-functions.yml` | Optional — your Supabase project reference ID |
+
+Optional **Repository variable** (under the **Variables** tab):
+- `VITE_BASE_PATH` — defaults to `/mohammed/`. Change to `/` if using a custom domain.
+
+Workflows included:
+- `.github/workflows/deploy.yml` — builds Daily 365 on every push to `main`, adds `404.html` and `.nojekyll` for React Router refresh support, and publishes to GitHub Pages.
+- `.github/workflows/supabase-functions.yml` — deploys `send-email` and `invite-employee` Edge Functions when files in `supabase/functions/**` change or when triggered manually.
+
+For manual GitHub Pages deployment from your computer:
+
+```bash
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co \
+VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY \
+npm run deploy
+```
+
+## 6. Authentication URL Configuration
+
+In **Supabase Dashboard → Authentication → URL Configuration**:
+- **Site URL**: `https://syedismailmethappa.github.io/mohammed/`
+- **Redirect URLs**:
+  - `https://syedismailmethappa.github.io/mohammed/**`
+  - `http://localhost:3000/**`
+
+## 7. Security Verification Checklist
 
 - Direct `INSERT`/`UPDATE`/`DELETE` on `attendance` is blocked for employees; check-in and check-out execute atomically inside `SECURITY DEFINER` RPCs using server `now()` in UTC.
 - Employees cannot change their own `role`, `employment_status`, `employee_id`, `department_id`, `designation`, `joining_date`, or `work_schedule_id` (enforced by database trigger `trg_prevent_profile_escalation`).

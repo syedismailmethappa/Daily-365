@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy Daily 365 to GitHub Pages
 
 on:
   push:
@@ -20,29 +20,43 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
+          node-version: 22
+
       - name: Install dependencies
-        run: npm ci
-      - name: Validate Supabase build settings
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Validate Supabase frontend secrets
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          test -n "$VITE_SUPABASE_URL" || { echo "::error::Add the VITE_SUPABASE_URL repository secret."; exit 1; }
-          test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::Add the VITE_SUPABASE_ANON_KEY repository secret."; exit 1; }
-      - name: Build site
+          test -n "$VITE_SUPABASE_URL" || { echo "::error::Add the VITE_SUPABASE_URL repository secret in Settings -> Secrets and variables -> Actions."; exit 1; }
+          test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::Add the VITE_SUPABASE_ANON_KEY repository secret in Settings -> Secrets and variables -> Actions."; exit 1; }
+
+      - name: Build Daily 365
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || '/mohammed/' }}
         run: npm run build
-      - name: Add SPA route fallback
-        run: cp dist/index.html dist/404.html
+
+      - name: Add SPA fallback and disable Jekyll
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

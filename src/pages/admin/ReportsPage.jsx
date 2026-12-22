@@ -3,7 +3,9 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { BarChart3, Download, Printer } from 'lucide-react';
 import AppShell from '../../components/layout/AppShell';
 import EmptyState from '../../components/common/EmptyState';
+import { SkeletonRow } from '../../components/common/Skeleton';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { fetchAttendanceRange } from '../../services/attendanceService';
 import { fetchDepartments, fetchEmployees } from '../../services/employeeService';
 import { fetchLeaveRequests } from '../../services/leaveService';
@@ -32,8 +34,13 @@ const REPORT_TYPES = [
   { id: 'overtime', label: 'Overtime' },
 ];
 
+const inputCls =
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-slate-600';
+
 export default function ReportsPage() {
   const { configured, schemaMissing, timezone } = useAuth();
+  const { toast } = useToast();
   const todayKey = toDateKey(new Date(), timezone);
   const nowDate = new Date(`${todayKey}T12:00:00Z`);
   const defaultBounds = getMonthBounds(nowDate.getUTCFullYear(), nowDate.getUTCMonth());
@@ -85,64 +92,89 @@ export default function ReportsPage() {
 
   const holidaySet = useMemo(() => new Set(holidays.map((h) => h.holiday_date)), [holidays]);
 
-  const filteredEmployees = useMemo(() => employees.filter((emp) => {
-    if (filterEmployee !== 'all' && emp.id !== filterEmployee) return false;
-    if (filterDepartment !== 'all' && emp.department_id !== filterDepartment) return false;
-    return true;
-  }), [employees, filterEmployee, filterDepartment]);
+  const filteredEmployees = useMemo(
+    () =>
+      employees.filter((emp) => {
+        if (filterEmployee !== 'all' && emp.id !== filterEmployee) return false;
+        if (filterDepartment !== 'all' && emp.department_id !== filterDepartment) return false;
+        return true;
+      }),
+    [employees, filterEmployee, filterDepartment],
+  );
 
-  const filteredAttendance = useMemo(() => attendance.filter((row) => {
-    if (filterEmployee !== 'all' && row.employee_id !== filterEmployee) return false;
-    if (filterDepartment !== 'all' && row.profile?.department_id !== filterDepartment) return false;
-    return true;
-  }), [attendance, filterEmployee, filterDepartment]);
+  const filteredAttendance = useMemo(
+    () =>
+      attendance.filter((row) => {
+        if (filterEmployee !== 'all' && row.employee_id !== filterEmployee) return false;
+        if (filterDepartment !== 'all' && row.profile?.department_id !== filterDepartment) return false;
+        return true;
+      }),
+    [attendance, filterEmployee, filterDepartment],
+  );
 
-  const filteredLeaves = useMemo(() => leaves.filter((row) => {
-    if (row.start_date > endDate || row.end_date < startDate) return false;
-    if (filterEmployee !== 'all' && row.employee_id !== filterEmployee) return false;
-    if (filterDepartment !== 'all' && row.profile?.department_id !== filterDepartment) return false;
-    return true;
-  }), [leaves, startDate, endDate, filterEmployee, filterDepartment]);
+  const filteredLeaves = useMemo(
+    () =>
+      leaves.filter((row) => {
+        if (row.start_date > endDate || row.end_date < startDate) return false;
+        if (filterEmployee !== 'all' && row.employee_id !== filterEmployee) return false;
+        if (filterDepartment !== 'all' && row.profile?.department_id !== filterDepartment) return false;
+        return true;
+      }),
+    [leaves, startDate, endDate, filterEmployee, filterDepartment],
+  );
 
-  const employeeSummary = useMemo(() => filteredEmployees.map((emp) => {
-    const workingDays = emp.schedule?.weekly_working_days || [1, 2, 3, 4, 5, 6];
-    const scheduledDays = countWorkingDays(startDate, endDate, workingDays, holidaySet);
-    const rows = filteredAttendance.filter((r) => r.employee_id === emp.id);
-    let present = 0;
-    let late = 0;
-    let leave = 0;
-    let minutes = 0;
-    let overtime = 0;
-    for (const r of rows) {
-      minutes += Number(r.total_work_minutes || 0);
-      overtime += Number(r.overtime_minutes || 0);
-      if (r.status === 'present' || r.status === 'late') present += 1;
-      else if (r.status === 'half_day') present += 0.5;
-      else if (r.status === 'leave') leave += 1;
-      if (r.is_late || r.status === 'late') late += 1;
-    }
-    const absent = Math.max(0, Math.round((scheduledDays - present - leave) * 10) / 10);
-    const eligible = Math.max(0, scheduledDays - leave);
-    const pct = eligible > 0 ? Math.min(100, Math.round((present / eligible) * 100)) : 0;
-    return {
-      employee: emp,
-      scheduledDays,
-      present,
-      absent,
-      late,
-      leave,
-      minutes,
-      overtime,
-      pct,
-    };
-  }), [filteredEmployees, filteredAttendance, startDate, endDate, holidaySet]);
+  const employeeSummary = useMemo(
+    () =>
+      filteredEmployees.map((emp) => {
+        const workingDays = emp.schedule?.weekly_working_days || [1, 2, 3, 4, 5, 6];
+        const scheduledDays = countWorkingDays(startDate, endDate, workingDays, holidaySet);
+        const rows = filteredAttendance.filter((r) => r.employee_id === emp.id);
+        let present = 0;
+        let late = 0;
+        let leave = 0;
+        let minutes = 0;
+        let overtime = 0;
+        for (const r of rows) {
+          minutes += Number(r.total_work_minutes || 0);
+          overtime += Number(r.overtime_minutes || 0);
+          if (r.status === 'present' || r.status === 'late') present += 1;
+          else if (r.status === 'half_day') present += 0.5;
+          else if (r.status === 'leave') leave += 1;
+          if (r.is_late || r.status === 'late') late += 1;
+        }
+        const absent = Math.max(0, Math.round((scheduledDays - present - leave) * 10) / 10);
+        const eligible = Math.max(0, scheduledDays - leave);
+        const pct = eligible > 0 ? Math.min(100, Math.round((present / eligible) * 100)) : 0;
+        return {
+          employee: emp,
+          scheduledDays,
+          present,
+          absent,
+          late,
+          leave,
+          minutes,
+          overtime,
+          pct,
+        };
+      }),
+    [filteredEmployees, filteredAttendance, startDate, endDate, holidaySet],
+  );
 
   const departmentSummary = useMemo(() => {
     const map = new Map();
     for (const row of employeeSummary) {
       const deptName = row.employee.department?.name || 'Unassigned';
       if (!map.has(deptName)) {
-        map.set(deptName, { name: deptName, employees: 0, present: 0, scheduled: 0, leave: 0, late: 0, minutes: 0, overtime: 0 });
+        map.set(deptName, {
+          name: deptName,
+          employees: 0,
+          present: 0,
+          scheduled: 0,
+          leave: 0,
+          late: 0,
+          minutes: 0,
+          overtime: 0,
+        });
       }
       const bucket = map.get(deptName);
       bucket.employees += 1;
@@ -157,6 +189,17 @@ export default function ReportsPage() {
       const eligible = Math.max(0, b.scheduled - b.leave);
       return { ...b, pct: eligible > 0 ? Math.min(100, Math.round((b.present / eligible) * 100)) : 0 };
     });
+  }, [employeeSummary]);
+
+  const overviewStats = useMemo(() => {
+    const totalPresent = employeeSummary.reduce((sum, s) => sum + s.present, 0);
+    const totalMinutes = employeeSummary.reduce((sum, s) => sum + s.minutes, 0);
+    const totalOvertime = employeeSummary.reduce((sum, s) => sum + s.overtime, 0);
+    const avgPct =
+      employeeSummary.length > 0
+        ? Math.round(employeeSummary.reduce((sum, s) => sum + s.pct, 0) / employeeSummary.length)
+        : 0;
+    return { totalPresent, totalMinutes, totalOvertime, avgPct };
   }, [employeeSummary]);
 
   const reportPayload = useMemo(() => {
@@ -237,111 +280,260 @@ export default function ReportsPage() {
     }
     return employeeSummary.slice(0, 12).map((s) => ({
       name: (s.employee.full_name || s.employee.email || 'Emp').split(' ')[0],
-      value: reportType === 'overtime' ? Number(minutesToDecimalHours(s.overtime)) : reportType === 'hours' ? Number(minutesToDecimalHours(s.minutes)) : s.pct,
+      value:
+        reportType === 'overtime'
+          ? Number(minutesToDecimalHours(s.overtime))
+          : reportType === 'hours'
+            ? Number(minutesToDecimalHours(s.minutes))
+            : s.pct,
     }));
   }, [reportType, departmentSummary, employeeSummary]);
 
   const handleExport = () => {
     exportToCsv(`daily365-${reportType}-${startDate}-to-${endDate}.csv`, reportPayload.headers, reportPayload.rows);
+    toast.success(`Exported ${reportPayload.rows.length} rows to CSV.`);
   };
+
+  const chartUnit = reportType === 'overtime' || reportType === 'hours' ? 'h' : '%';
 
   return (
     <AppShell>
-      <div className="page-header">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="page-title">Reports & Analytics</h1>
-          <p className="page-subtitle">Accurate metrics excluding company holidays and weekly offs · {formatShortDate(startDate, timezone)} to {formatShortDate(endDate, timezone)}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Reports &amp; Analytics</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Attendance, hours, and leave metrics excluding company holidays ·{' '}
+            <span className="tabular-nums font-medium text-slate-700">
+              {formatShortDate(startDate, timezone)} to {formatShortDate(endDate, timezone)}
+            </span>
+          </p>
         </div>
-        <div className="page-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-            <Printer size={15} /> Print Report
+        <div className="no-print flex items-center gap-2.5">
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            onClick={() => window.print()}
+          >
+            <Printer className="h-4 w-4" /> Print Report
           </button>
-          <button type="button" className="btn btn-primary" onClick={handleExport} disabled={reportPayload.rows.length === 0}>
-            <Download size={15} /> Export CSV
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={handleExport}
+            disabled={reportPayload.rows.length === 0}
+          >
+            <Download className="h-4 w-4" /> Export CSV
           </button>
         </div>
       </div>
 
-      {error && <div className="alert alert-error">{error}</div>}
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {error}
+        </div>
+      )}
 
-      <div className="tabs">
-        {REPORT_TYPES.map((item) => (
-          <button key={item.id} type="button" className={`tab-btn ${reportType === item.id ? 'active' : ''}`} onClick={() => setReportType(item.id)}>
-            {item.label}
-          </button>
-        ))}
+      <div className="no-print mb-5 overflow-x-auto pb-1">
+        <div className="inline-flex min-w-max rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+          {REPORT_TYPES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
+                reportType === item.id
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+              onClick={() => setReportType(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <section className="card" style={{ marginBottom: 20 }}>
-        <div className="filter-bar" style={{ marginBottom: 0 }}>
-          <div className="form-group" style={{ width: 160 }}>
-            <label htmlFor="rep-start">From</label>
-            <input id="rep-start" type="date" className="input" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+      <section className="no-print mb-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label htmlFor="rep-start" className={labelCls}>From Date</label>
+            <input
+              id="rep-start"
+              type="date"
+              className={`${inputCls} tabular-nums`}
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
           </div>
-          <div className="form-group" style={{ width: 160 }}>
-            <label htmlFor="rep-end">To</label>
-            <input id="rep-end" type="date" className="input" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          <div>
+            <label htmlFor="rep-end" className={labelCls}>To Date</label>
+            <input
+              id="rep-end"
+              type="date"
+              className={`${inputCls} tabular-nums`}
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
           </div>
-          <div className="form-group" style={{ minWidth: 180 }}>
-            <label htmlFor="rep-emp">Employee</label>
-            <select id="rep-emp" className="select" value={filterEmployee} onChange={(e) => setFilterEmployee(e.target.value)}>
+          <div>
+            <label htmlFor="rep-emp" className={labelCls}>Employee</label>
+            <select
+              id="rep-emp"
+              className={inputCls}
+              value={filterEmployee}
+              onChange={(e) => setFilterEmployee(e.target.value)}
+            >
               <option value="all">All employees</option>
-              {employees.map((e) => <option key={e.id} value={e.id}>{e.full_name || e.email}</option>)}
+              {employees.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.full_name || e.email}
+                </option>
+              ))}
             </select>
           </div>
-          <div className="form-group" style={{ minWidth: 170 }}>
-            <label htmlFor="rep-dept">Department</label>
-            <select id="rep-dept" className="select" value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)}>
+          <div>
+            <label htmlFor="rep-dept" className={labelCls}>Department</label>
+            <select
+              id="rep-dept"
+              className={inputCls}
+              value={filterDepartment}
+              onChange={(e) => setFilterDepartment(e.target.value)}
+            >
               <option value="all">All departments</option>
-              {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
             </select>
           </div>
         </div>
       </section>
 
-      {chartData.length > 0 && reportType !== 'leave' && (
-        <section className="card" style={{ marginBottom: 20 }}>
-          <div className="card-header">
-            <h2 className="card-title">
-              {reportType === 'overtime'
-                ? 'Overtime Hours Comparison'
-                : reportType === 'hours'
-                  ? 'Total Working Hours Comparison'
-                  : 'Attendance Percentage Overview'}
-            </h2>
+      {!loading && configured && !schemaMissing && (
+        <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs font-medium text-slate-500">Average Attendance</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+              {overviewStats.avgPct}%
+            </p>
           </div>
-          <div style={{ width: '100%', height: 240 }}>
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs font-medium text-slate-500">Present Days Logged</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+              {overviewStats.totalPresent}
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs font-medium text-slate-500">Total Work Hours</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+              {minutesToDecimalHours(overviewStats.totalMinutes)}h
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs font-medium text-slate-500">Total Overtime</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+              {minutesToDecimalHours(overviewStats.totalOvertime)}h
+            </p>
+          </div>
+        </div>
+      )}
+
+      {chartData.length > 0 && reportType !== 'leave' && (
+        <section className="mb-5 rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                {reportType === 'overtime'
+                  ? 'Overtime Hours Comparison'
+                  : reportType === 'hours'
+                    ? 'Total Working Hours Comparison'
+                    : 'Attendance Percentage Overview'}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {reportType === 'department' ? 'Grouped by department' : 'Top employees in selected range'}
+              </p>
+            </div>
+            <span className="text-xs font-medium text-slate-400 tabular-nums">
+              {chartData.length} {reportType === 'department' ? 'departments' : 'employees'}
+            </span>
+          </div>
+          <div className="h-64 w-full">
             <ResponsiveContainer>
-              <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+              <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={{ stroke: '#e2e8f0' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12 }} />
-                <Bar dataKey="value" fill="#2563eb" radius={[4, 4, 0, 0]} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fill: '#64748b' }}
+                  axisLine={{ stroke: '#e2e8f0' }}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `${v}${chartUnit}`}
+                />
+                <Tooltip
+                  cursor={{ fill: '#f8fafc' }}
+                  formatter={(value) => [`${value}${chartUnit}`, reportType === 'overtime' ? 'Overtime' : reportType === 'hours' ? 'Hours' : 'Attendance']}
+                  contentStyle={{
+                    borderRadius: 10,
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                    fontSize: 12,
+                  }}
+                />
+                <Bar dataKey="value" fill="#4f46e5" radius={[6, 6, 0, 0]} maxBarSize={44} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
       )}
 
-      <section className="card">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {loading ? (
-          <div><div className="skeleton-row" /><div className="skeleton-row" /><div className="skeleton-row" /></div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <tbody className="divide-y divide-slate-100">
+                <SkeletonRow cols={6} />
+                <SkeletonRow cols={6} />
+                <SkeletonRow cols={6} />
+              </tbody>
+            </table>
+          </div>
         ) : reportPayload.rows.length === 0 ? (
-          <EmptyState icon={BarChart3} title="No data for selected report" description="Adjust the date range or filters to inspect attendance analytics." />
+          <EmptyState
+            icon={BarChart3}
+            title="No data for selected report"
+            description="Adjust the date range, employee, or department filters to inspect attendance analytics."
+          />
         ) : (
-          <div className="table-wrap">
-            <table className="data-table">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr>
-                  {reportPayload.headers.map((h) => <th key={h}>{h}</th>)}
+                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  {reportPayload.headers.map((h) => (
+                    <th key={h} className="whitespace-nowrap px-4 py-3">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {reportPayload.rows.map((row, idx) => (
-                  <tr key={idx}>
+                  <tr key={idx} className="transition-colors hover:bg-slate-50/70">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="tabular">{cell}</td>
+                      <td
+                        key={cIdx}
+                        className={`px-4 py-3 tabular-nums ${
+                          cIdx === 0 ? 'font-medium text-slate-900' : 'text-slate-600'
+                        }`}
+                      >
+                        {cell}
+                      </td>
                     ))}
                   </tr>
                 ))}

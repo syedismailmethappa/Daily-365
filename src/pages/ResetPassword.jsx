@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import PasswordField from '../components/PasswordField';
 import StatusMessage from '../components/StatusMessage';
 import { useAuth } from '../context/AuthContext';
 import { getPasswordError } from '../lib/validation';
 import { getAuthErrorMessage } from '../lib/authErrors';
-import '../styles/ForgotPassword.css';
 
 function getRecoveryLinkError() {
   const params = new URLSearchParams(window.location.search);
@@ -61,13 +61,18 @@ export default function ResetPassword() {
 
   if (loading) {
     return (
-      <AuthLayout eyebrow="Account recovery" title="Checking reset link" subtitle="Please wait while we validate your password reset session." />
+      <AuthLayout eyebrow="Account recovery" title="Checking reset link" subtitle="Please wait while we validate your password reset session.">
+        <div className="flex items-center gap-2 text-sm text-slate-400">
+          <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
+          Validating session...
+        </div>
+      </AuthLayout>
     );
   }
 
   if (!configured) {
     return (
-      <AuthLayout eyebrow="Account recovery" title="Authentication unavailable" subtitle="Add the Supabase project URL and public anon key to configure authentication." />
+      <AuthLayout eyebrow="Account recovery" title="Authentication unavailable" subtitle="Add your Supabase project URL and public anon key to configure authentication." />
     );
   }
 
@@ -75,15 +80,19 @@ export default function ResetPassword() {
     return (
       <AuthLayout eyebrow="Account recovery" title="Reset link unavailable" subtitle={linkError || 'Open a valid password reset email link to choose a new password.'}>
         <StatusMessage type="error" message={linkError} />
-        <Link className="primary-button success-button" to="/forgot-password">Request a new reset link</Link>
-        <Link className="back-link" to="/login">Back to sign in</Link>
+        <Link to="/forgot-password" className="flex h-11 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-colors">
+          Request a new reset link
+        </Link>
+        <Link to="/login" className="mt-5 flex items-center justify-center gap-1.5 text-[13px] font-medium text-slate-400 hover:text-indigo-400 transition-colors">
+          <ArrowLeft className="h-4 w-4" /> Back to sign in
+        </Link>
       </AuthLayout>
     );
   }
 
   return (
     <AuthLayout eyebrow="Account recovery" title="Choose a new password" subtitle="Use a strong password you have not used before.">
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className="space-y-4">
         <PasswordField
           id="reset-password"
           label="New password"
@@ -106,13 +115,23 @@ export default function ResetPassword() {
           onToggle={() => setVisible((current) => ({ ...current, confirmPassword: !current.confirmPassword }))}
           autoComplete="new-password"
         />
-        {password && <p className="password-hint">At least 8 characters, uppercase and lowercase letters, a number, and a symbol.</p>}
+        {password && (
+          <p className="text-xs text-slate-400">
+            At least 8 characters, uppercase and lowercase letters, a number, and a symbol.
+          </p>
+        )}
         <StatusMessage type="error" message={error} />
-        <button className="primary-button" type="submit" disabled={submitting}>
-          {submitting ? <><span className="spinner" /> Updating password...</> : 'Update password'}
+        <button
+          type="submit"
+          disabled={submitting}
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Updating password...</> : 'Update password'}
         </button>
       </form>
-      <Link className="back-link" to="/login">Back to sign in</Link>
+      <Link to="/login" className="mt-6 flex items-center justify-center gap-1.5 text-[13px] font-medium text-slate-400 hover:text-indigo-400 transition-colors">
+        <ArrowLeft className="h-4 w-4" /> Back to sign in
+      </Link>
     </AuthLayout>
   );
 }

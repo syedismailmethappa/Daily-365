@@ -172,13 +172,17 @@ export function AuthProvider({ children }) {
     refreshProfile: () => loadProfileData(session?.user?.id),
     refreshUnreadCount,
     refreshCompanySettings,
-    async signUp({ name, email, password }) {
+    async signUp({ name, email, password, companyName }) {
       const client = requireSupabase();
+      const metadata = { full_name: name.trim() };
+      if (companyName && companyName.trim()) {
+        metadata.company_name = companyName.trim();
+      }
       const { data, error } = await client.auth.signUp({
         email: email.trim().toLowerCase(),
         password,
         options: {
-          data: { full_name: name.trim() },
+          data: metadata,
           emailRedirectTo: getRedirectUrl('login?verified=1'),
         },
       });
