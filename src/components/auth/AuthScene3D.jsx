@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import authFallbackArtwork from '../../assets/images/auth_orange_black_1797913368028.jpg';
+import {
+  isOfficeAudioReady,
+  playAmbientFootstep,
+  playSlidingLobbyDoorSound,
+} from '../../utils/officeAudio';
 
 const _dummy = new THREE.Object3D();
 
@@ -298,6 +303,7 @@ function createEmployeeFigure(config, shared) {
     stridePhase: config.phase,
     progress: config.startProgress,
     curve: config.curve,
+    lastStepIdx: null,
     materials: [suitMat, shirtMat, pantsMat, skinMat, hairMat],
   };
 }
@@ -333,10 +339,13 @@ function createTreeGroup(x, z, scale, trunkMat, foliageMat, trunkGeo, foliageGeo
   return tree;
 }
 
-export default function AuthScene3D() {
+export default function AuthScene3D({ soundEnabled = true }) {
   const mountRef = useRef(null);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const soundEnabledRef = useRef(soundEnabled);
   const [webglFailed, setWebglFailed] = useState(false);
+
+  soundEnabledRef.current = soundEnabled;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -807,6 +816,7 @@ export default function AuthScene3D() {
     // Reusable vectors for path updates (zero per-frame allocations)
     const _pos = new THREE.Vector3();
     const _nextPos = new THREE.Vector3();
+    const _projVec = new THREE.Vector3();
 
     // Subtle floating ambient orange dust embers for atmospheric dusk depth
     const dustCount = 48;
@@ -850,6 +860,7 @@ export default function AuthScene3D() {
     let frameId = 0;
     let disposed = false;
     let doorOpenAmt = 0;
+    let doorTriggered = false;
 
     const updateScene = (delta) => {
       elapsed += delta;
@@ -887,9 +898,37 @@ export default function AuthScene3D() {
         emp.rightArmPivot.rotation.x = emp.hasBag ? legSwing * 0.22 : legSwing * 0.72;
         // Subtle vertical body bob per step
         emp.bodyRoot.position.y = Math.abs(Math.sin(stride)) * 0.045;
+
+        // Emit subtle spatialized footstep aligned to each ground contact
+        const stepIdx = Math.floor(stride / Math.PI);
+        if (emp.lastStepIdx === null) {
+          emp.lastStepIdx = stepIdx;
+        } else if (stepIdx !== emp.lastStepIdx) {
+          emp.lastStepIdx = stepIdx;
+          if (soundEnabledRef.current && visScale > 0.3 && isOfficeAudioReady()) {
+            const dist = _pos.distanceTo(camera.position);
+            if (dist < 28) {
+              _projVec.copy(_pos).project(camera);
+              const pan = THREE.MathUtils.clamp(_projVec.x * 0.65, -0.75, 0.75);
+              playAmbientFootstep({
+                pan,
+                distance: dist,
+                toneShift: 0.9 + ((i * 7) % 5) * 0.045,
+              });
+            }
+          }
+        }
       }
 
       // Smoothly slide automatic office entrance doors open/closed
+      if (someoneNearDoor && !doorTriggered && doorOpenAmt < 0.25) {
+        doorTriggered = true;
+        if (soundEnabledRef.current && isOfficeAudioReady()) {
+          playSlidingLobbyDoorSound();
+        }
+      } else if (!someoneNearDoor && doorOpenAmt < 0.12) {
+        doorTriggered = false;
+      }
       doorOpenAmt = THREE.MathUtils.damp(doorOpenAmt, someoneNearDoor ? 1 : 0, 5.0, delta);
       leftDoor.position.x = -0.74 - doorOpenAmt * 1.1;
       rightDoor.position.x = 0.74 + doorOpenAmt * 1.1;

@@ -6,7 +6,10 @@ let sharedCtx = null;
 let sharedPinkBuffer = null;
 let sharedWhiteBuffer = null;
 let sharedLobbyImpulse = null;
+let sharedBuses = null;
 let lastTriggerMs = 0;
+let lastAmbientStepMs = 0;
+let lastSlideDoorMs = 0;
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
@@ -18,8 +21,61 @@ function getAudioContext() {
     sharedPinkBuffer = null;
     sharedWhiteBuffer = null;
     sharedLobbyImpulse = null;
+    sharedBuses = null;
   }
   return sharedCtx;
+}
+
+function getSharedBuses(ctx) {
+  if (sharedBuses && sharedBuses.ctx === ctx) {
+    return sharedBuses;
+  }
+  const impulseBuf = getLobbyImpulseBuffer(ctx);
+
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -14;
+  compressor.knee.value = 18;
+  compressor.ratio.value = 3.5;
+  compressor.attack.value = 0.003;
+  compressor.release.value = 0.16;
+
+  const masterGain = ctx.createGain();
+  masterGain.gain.value = 0.92;
+  compressor.connect(masterGain).connect(ctx.destination);
+
+  const dryBus = ctx.createGain();
+  dryBus.gain.value = 0.88;
+  dryBus.connect(compressor);
+
+  const convolver = ctx.createConvolver();
+  convolver.buffer = impulseBuf;
+  const wetFilter = ctx.createBiquadFilter();
+  wetFilter.type = 'lowpass';
+  wetFilter.frequency.value = 3400;
+  const wetBus = ctx.createGain();
+  wetBus.gain.value = 0.42;
+  wetBus.connect(convolver).connect(wetFilter).connect(compressor);
+
+  sharedBuses = { ctx, compressor, masterGain, dryBus, wetBus };
+  return sharedBuses;
+}
+
+export function unlockOfficeAudio() {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return false;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    getSharedBuses(ctx);
+    return ctx.state === 'running';
+  } catch {
+    return false;
+  }
+}
+
+export function isOfficeAudioReady() {
+  return Boolean(sharedCtx && sharedCtx.state === 'running');
 }
 
 function getPinkNoiseBuffer(ctx) {
@@ -369,32 +425,7 @@ export function playDoorAndWalkSound({ reducedMotion = false } = {}) {
 
     const pinkBuf = getPinkNoiseBuffer(ctx);
     const whiteBuf = getWhiteNoiseBuffer(ctx);
-    const impulseBuf = getLobbyImpulseBuffer(ctx);
-
-    // Master limiter / compressor bus
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -14;
-    compressor.knee.value = 18;
-    compressor.ratio.value = 3.5;
-    compressor.attack.value = 0.003;
-    compressor.release.value = 0.16;
-
-    const masterGain = ctx.createGain();
-    masterGain.gain.value = 0.92;
-    compressor.connect(masterGain).connect(ctx.destination);
-
-    const dryBus = ctx.createGain();
-    dryBus.gain.value = 0.88;
-    dryBus.connect(compressor);
-
-    const convolver = ctx.createConvolver();
-    convolver.buffer = impulseBuf;
-    const wetFilter = ctx.createBiquadFilter();
-    wetFilter.type = 'lowpass';
-    wetFilter.frequency.value = 3400;
-    const wetBus = ctx.createGain();
-    wetBus.gain.value = 0.42;
-    wetBus.connect(convolver).connect(wetFilter).connect(compressor);
+    const { dryBus, wetBus } = getSharedBuses(ctx);
 
     // Slight offset so initial transient plays cleanly after resume()
     const t0 = ctx.currentTime + 0.02;
@@ -429,5 +460,75 @@ export function playDoorAndWalkSound({ reducedMotion = false } = {}) {
     });
   } catch {
     // Ignore audio failures on locked-down or headless browsers
+  }
+}
+
+export function playAmbientFootstep({ pan = 0, distance = 14, toneShift = 1.0 } = {}) {
+  try {
+    if (!sharedCtx || sharedCtx.state !== 'running') return;
+    const nowMs = performance.now();
+    if (nowMs - lastAmbientStepMs < 115) return;
+    lastAmbientStepMs = nowMs;
+
+    const ctx = sharedCtx;
+    const pinkBuf = getPinkNoiseBuffer(ctx);
+    const whiteBuf = getWhiteNoiseBuffer(ctx);
+    const { dryBus, wetBus } = getSharedBuses(ctx);
+
+    // Distance attenuation across plaza (closest ~7m, farthest ~28m)
+    const closeness = Math.max(0, Math.min(1, 1 - (distance - 7) / 22));
+    const gain = 0.08 + closeness * closeness * 0.34;
+    const wetRatio = 0.28 + (1 - closeness) * 0.28;
+
+    scheduleFootstep(ctx, dryBus, wetBus, ctx.currentTime + 0.005, whiteBuf, pinkBuf, {
+      pan: Math.max(-0.75, Math.min(0.75, pan)),
+      gain,
+      wetRatio,
+      toneShift: toneShift * (0.94 + closeness * 0.1),
+    });
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+export function playSlidingLobbyDoorSound() {
+  try {
+    if (!sharedCtx || sharedCtx.state !== 'running') return;
+    const nowMs = performance.now();
+    if (nowMs - lastSlideDoorMs < 1100) return;
+    lastSlideDoorMs = nowMs;
+
+    const ctx = sharedCtx;
+    const pinkBuf = getPinkNoiseBuffer(ctx);
+    const { dryBus, wetBus } = getSharedBuses(ctx);
+
+    const startTime = ctx.currentTime + 0.01;
+    const panner = createPanner(ctx, -0.22);
+    const doorOut = ctx.createGain();
+    doorOut.gain.value = 0.32;
+    panner.connect(doorOut);
+    doorOut.connect(dryBus);
+    doorOut.connect(wetBus);
+
+    // Smooth electric sliding glass door track whisper
+    const slideSrc = ctx.createBufferSource();
+    slideSrc.buffer = pinkBuf;
+    const slideFilter = ctx.createBiquadFilter();
+    slideFilter.type = 'bandpass';
+    slideFilter.frequency.setValueAtTime(240, startTime);
+    slideFilter.frequency.exponentialRampToValueAtTime(560, startTime + 0.22);
+    slideFilter.frequency.exponentialRampToValueAtTime(210, startTime + 0.52);
+    slideFilter.Q.setValueAtTime(1.8, startTime);
+
+    const slideGain = ctx.createGain();
+    slideGain.gain.setValueAtTime(0.0001, startTime);
+    slideGain.gain.linearRampToValueAtTime(0.26, startTime + 0.09);
+    slideGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.54);
+
+    slideSrc.connect(slideFilter).connect(slideGain).connect(panner);
+    slideSrc.start(startTime);
+    slideSrc.stop(startTime + 0.58);
+  } catch {
+    // Ignore audio errors
   }
 }

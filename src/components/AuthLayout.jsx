@@ -1,13 +1,60 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Volume2, VolumeX } from 'lucide-react';
 import BrandLogo from './common/BrandLogo';
 import AuthScene3D from './auth/AuthScene3D';
+import { unlockOfficeAudio } from '../utils/officeAudio';
+
+const SOUND_PREF_KEY = 'portal_ambient_sound';
 
 export default function AuthLayout({ children, title, subtitle, eyebrow = '' }) {
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return window.localStorage.getItem(SOUND_PREF_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    if (!soundEnabled) return undefined;
+
+    unlockOfficeAudio();
+    const handleUnlock = () => {
+      unlockOfficeAudio();
+    };
+
+    window.addEventListener('pointerdown', handleUnlock, { passive: true, once: true });
+    window.addEventListener('keydown', handleUnlock, { passive: true, once: true });
+    window.addEventListener('touchstart', handleUnlock, { passive: true, once: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleUnlock);
+      window.removeEventListener('keydown', handleUnlock);
+      window.removeEventListener('touchstart', handleUnlock);
+    };
+  }, [soundEnabled]);
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SOUND_PREF_KEY, next ? 'on' : 'off');
+      } catch {
+        // Ignore storage errors
+      }
+      if (next) {
+        unlockOfficeAudio();
+      }
+      return next;
+    });
+  };
+
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#060606] text-zinc-100 [color-scheme:dark]">
       {/* Full-screen interactive 3D background: employees walking into the office */}
       <div className="fixed inset-0 z-0">
-        <AuthScene3D />
+        <AuthScene3D soundEnabled={soundEnabled} />
         {/* Mobile frosted smoked-glass veil vs solid black vignette on laptop/desktop */}
         <div
           aria-hidden="true"
@@ -26,7 +73,7 @@ export default function AuthLayout({ children, title, subtitle, eyebrow = '' }) 
       {/* Foreground layout */}
       <div className="relative z-10 flex min-h-screen w-full flex-col justify-between px-4 py-6 sm:px-8 lg:px-14">
         {/* Top bar branding over 3D scene */}
-        <header className="flex items-center justify-between">
+        <header className="flex items-center justify-between gap-4">
           <Link
             to="/"
             className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
@@ -34,6 +81,21 @@ export default function AuthLayout({ children, title, subtitle, eyebrow = '' }) 
           >
             <BrandLogo light name="Employee Portal" />
           </Link>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? 'Mute walking sound' : 'Enable walking sound'}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/35 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-orange-400/50 hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5 text-orange-400" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+            )}
+            <span>{soundEnabled ? 'Sound on' : 'Sound off'}</span>
+          </button>
         </header>
 
         {/* Main stage: mobile gets frosted glass card; laptop/desktop keeps solid black card */}
