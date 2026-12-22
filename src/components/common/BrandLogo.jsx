@@ -4,8 +4,8 @@ export default function BrandLogo({ compact = false, light = false, name = 'Empl
       <div
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl overflow-hidden ${
           light
-            ? 'bg-white/15 ring-1 ring-white/25 text-white'
-            : 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25'
+            ? 'bg-orange-500/20 ring-1 ring-orange-400/35 text-orange-400'
+            : 'bg-orange-500 text-zinc-950 shadow-sm shadow-orange-500/25'
         }`}
       >
         {logoUrl ? (
@@ -32,7 +32,7 @@ export default function BrandLogo({ compact = false, light = false, name = 'Empl
       {!compact && (
         <span
           className={`truncate font-[var(--font-display)] text-[16px] font-bold tracking-tight whitespace-nowrap ${
-            light ? 'text-white' : 'text-slate-900'
+            light ? 'text-white' : 'text-white'
           }`}
         >
           {name}

@@ -7,9 +7,9 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600" role="status">
-          <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+      <main className="min-h-screen bg-[#060606] flex items-center justify-center p-6 [color-scheme:dark]">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-zinc-300" role="status">
+          <Loader2 className="h-4 w-4 animate-spin text-orange-500" />
           <span>Loading your workspace...</span>
         </div>
       </main>

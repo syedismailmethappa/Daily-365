@@ -62,8 +62,8 @@ export default function ResetPassword() {
   if (loading) {
     return (
       <AuthLayout eyebrow="Account recovery" title="Checking reset link" subtitle="Please wait while we validate your password reset session.">
-        <div className="flex items-center gap-2 text-sm text-slate-400">
-          <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
+        <div className="flex items-center gap-2 text-sm text-zinc-400">
+          <Loader2 className="h-4 w-4 animate-spin text-orange-400" />
           Validating session...
         </div>
       </AuthLayout>
@@ -80,10 +80,10 @@ export default function ResetPassword() {
     return (
       <AuthLayout eyebrow="Account recovery" title="Reset link unavailable" subtitle={linkError || 'Open a valid password reset email link to choose a new password.'}>
         <StatusMessage type="error" message={linkError} />
-        <Link to="/forgot-password" className="flex h-11 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-colors">
+        <Link to="/forgot-password" className="flex h-11 w-full items-center justify-center rounded-lg bg-orange-500 px-4 text-sm font-semibold text-zinc-950 shadow-lg shadow-orange-500/20 hover:bg-orange-400 transition-colors">
           Request a new reset link
         </Link>
-        <Link to="/login" className="mt-5 flex items-center justify-center gap-1.5 text-[13px] font-medium text-slate-400 hover:text-indigo-400 transition-colors">
+        <Link to="/login" className="mt-5 flex items-center justify-center gap-1.5 text-[13px] font-medium text-zinc-400 hover:text-orange-400 transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to sign in
         </Link>
       </AuthLayout>
@@ -116,7 +116,7 @@ export default function ResetPassword() {
           autoComplete="new-password"
         />
         {password && (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-zinc-400">
             At least 8 characters, uppercase and lowercase letters, a number, and a symbol.
           </p>
         )}
@@ -124,12 +124,12 @@ export default function ResetPassword() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-zinc-950 shadow-lg shadow-orange-500/20 hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Updating password...</> : 'Update password'}
         </button>
       </form>
-      <Link to="/login" className="mt-6 flex items-center justify-center gap-1.5 text-[13px] font-medium text-slate-400 hover:text-indigo-400 transition-colors">
+      <Link to="/login" className="mt-6 flex items-center justify-center gap-1.5 text-[13px] font-medium text-zinc-400 hover:text-orange-400 transition-colors">
         <ArrowLeft className="h-4 w-4" /> Back to sign in
       </Link>
     </AuthLayout>

@@ -6,13 +6,13 @@ export default function StatusMessage({ type = 'info', message }) {
   const styles = {
     error: 'border-red-500/30 bg-red-500/10 text-red-200',
     success: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200',
-    info: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200',
+    info: 'border-orange-500/30 bg-orange-500/10 text-orange-200',
   };
 
   const iconStyles = {
     error: 'text-red-400',
     success: 'text-emerald-400',
-    info: 'text-indigo-400',
+    info: 'text-orange-400',
   };
 
   const Icon = type === 'error' ? AlertCircle : type === 'success' ? CheckCircle2 : Info;

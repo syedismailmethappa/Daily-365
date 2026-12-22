@@ -9,8 +9,8 @@ import { TIMEZONES, WEEKDAYS } from '../utils/constants';
 import { getPasswordError } from '../lib/validation';
 
 const inputCls =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
-const labelCls = 'mb-1.5 block text-xs font-semibold text-slate-700';
+  'w-full rounded-lg border border-white/10 bg-[#08080A] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 disabled:cursor-not-allowed disabled:bg-white/[0.04] disabled:text-zinc-500';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-zinc-300';
 
 export default function SettingsPage() {
   const {
@@ -206,8 +206,8 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Settings</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold tracking-tight text-white">Settings</h1>
+        <p className="mt-1 text-sm text-zinc-400">
           Manage your profile, password, notification preferences, and company policies.
         </p>
       </div>
@@ -215,14 +215,14 @@ export default function SettingsPage() {
       {error && (
         <div
           role="alert"
-          className="mb-5 max-w-3xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mb-5 max-w-3xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
         >
           {error}
         </div>
       )}
 
       <div className="mb-6 overflow-x-auto pb-1">
-        <div className="inline-flex min-w-max rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+        <div className="inline-flex min-w-max rounded-xl border border-white/[0.08] bg-[#08080A] p-1">
           {tabs.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -232,8 +232,8 @@ export default function SettingsPage() {
                 type="button"
                 className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
                   active
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#18181D] text-white ring-1 ring-white/10'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
                 onClick={() => {
                   setTab(item.id);
@@ -249,12 +249,12 @@ export default function SettingsPage() {
       </div>
 
       {tab === 'profile' && (
-        <section className="max-w-3xl rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center gap-2.5 border-b border-slate-100 px-6 py-4">
-            <User className="h-4 w-4 text-indigo-600" />
+        <section className="max-w-3xl rounded-xl border border-white/[0.08] bg-[#0E0E10]">
+          <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-6 py-4">
+            <User className="h-4 w-4 text-orange-400" />
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Personal Information</h2>
-              <p className="text-xs text-slate-500">Update how your profile appears across Employee Portal.</p>
+              <h2 className="text-sm font-semibold text-white">Personal Information</h2>
+              <p className="text-xs text-zinc-400">Update how your profile appears across Employee Portal.</p>
             </div>
           </div>
           <form className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2" onSubmit={handleSaveProfile}>
@@ -304,20 +304,20 @@ export default function SettingsPage() {
 
             <div className="sm:col-span-2 pt-2">
               <span className={labelCls}>Notification Preferences</span>
-              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+              <div className="space-y-2.5 rounded-xl border border-white/[0.08] bg-[#08080A] p-4">
+                <label className="flex cursor-pointer items-center gap-3 text-sm text-zinc-200">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                    className="h-4 w-4 rounded border-white/20 accent-orange-500"
                     checked={profileForm.email_leave}
                     onChange={(e) => setProfileForm({ ...profileForm, email_leave: e.target.checked })}
                   />
                   Email alerts for leave submissions and decisions
                 </label>
-                <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+                <label className="flex cursor-pointer items-center gap-3 text-sm text-zinc-200">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                    className="h-4 w-4 rounded border-white/20 accent-orange-500"
                     checked={profileForm.email_attendance}
                     onChange={(e) =>
                       setProfileForm({ ...profileForm, email_attendance: e.target.checked })
@@ -325,10 +325,10 @@ export default function SettingsPage() {
                   />
                   Email alerts for attendance reminders
                 </label>
-                <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+                <label className="flex cursor-pointer items-center gap-3 text-sm text-zinc-200">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                    className="h-4 w-4 rounded border-white/20 accent-orange-500"
                     checked={profileForm.in_app}
                     onChange={(e) => setProfileForm({ ...profileForm, in_app: e.target.checked })}
                   />
@@ -340,7 +340,7 @@ export default function SettingsPage() {
             <div className="sm:col-span-2 pt-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={saving || !configured || schemaMissing}
               >
                 <Save className="h-4 w-4" />
@@ -352,12 +352,12 @@ export default function SettingsPage() {
       )}
 
       {tab === 'security' && (
-        <section className="max-w-lg rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center gap-2.5 border-b border-slate-100 px-6 py-4">
-            <Lock className="h-4 w-4 text-indigo-600" />
+        <section className="max-w-lg rounded-xl border border-white/[0.08] bg-[#0E0E10]">
+          <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-6 py-4">
+            <Lock className="h-4 w-4 text-orange-400" />
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Change Password</h2>
-              <p className="text-xs text-slate-500">Choose a strong password to keep your account protected.</p>
+              <h2 className="text-sm font-semibold text-white">Change Password</h2>
+              <p className="text-xs text-zinc-400">Choose a strong password to keep your account protected.</p>
             </div>
           </div>
           <form className="space-y-4 p-6" onSubmit={handlePasswordChange}>
@@ -376,13 +376,13 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowNewPwd((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500 hover:text-zinc-200"
                   aria-label={showNewPwd ? 'Hide password' : 'Show password'}
                 >
                   {showNewPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="mt-1.5 text-xs text-zinc-500">
                 At least 8 characters with uppercase, lowercase, number, and symbol.
               </p>
             </div>
@@ -404,7 +404,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPwd((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500 hover:text-zinc-200"
                   aria-label={showConfirmPwd ? 'Hide confirm password' : 'Show confirm password'}
                 >
                   {showConfirmPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -415,7 +415,7 @@ export default function SettingsPage() {
             <div className="pt-1">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={saving || !configured}
               >
                 <Save className="h-4 w-4" />
@@ -427,12 +427,12 @@ export default function SettingsPage() {
       )}
 
       {tab === 'company' && isAdmin && (
-        <section className="max-w-3xl rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center gap-2.5 border-b border-slate-100 px-6 py-4">
-            <Shield className="h-4 w-4 text-indigo-600" />
+        <section className="max-w-3xl rounded-xl border border-white/[0.08] bg-[#0E0E10]">
+          <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-6 py-4">
+            <Shield className="h-4 w-4 text-orange-400" />
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Company &amp; Policy Settings</h2>
-              <p className="text-xs text-slate-500">Organization defaults for shifts, leave quotas, and email delivery.</p>
+              <h2 className="text-sm font-semibold text-white">Company &amp; Policy Settings</h2>
+              <p className="text-xs text-zinc-400">Organization defaults for shifts, leave quotas, and email delivery.</p>
             </div>
           </div>
           <form className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2" onSubmit={handleSaveCompany}>
@@ -608,8 +608,8 @@ export default function SettingsPage() {
                       onClick={() => toggleWeeklyOff(day.iso)}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                          ? 'border-orange-500 bg-orange-500 text-zinc-950 shadow-sm'
+                          : 'border-white/10 bg-[#08080A] text-zinc-300 hover:border-white/20 hover:bg-white/[0.06]'
                       }`}
                     >
                       {day.short}
@@ -619,11 +619,11 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="sm:col-span-2 space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+            <div className="sm:col-span-2 space-y-2.5 rounded-xl border border-white/[0.08] bg-[#08080A] p-4">
+              <label className="flex cursor-pointer items-center gap-3 text-sm text-zinc-200">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                  className="h-4 w-4 rounded border-white/20 accent-orange-500"
                   checked={companyForm.email_notifications_enabled}
                   onChange={(e) =>
                     setCompanyForm({
@@ -634,10 +634,10 @@ export default function SettingsPage() {
                 />
                 Enable Brevo transactional email notifications (invitations &amp; leave updates)
               </label>
-              <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+              <label className="flex cursor-pointer items-center gap-3 text-sm text-zinc-200">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                  className="h-4 w-4 rounded border-white/20 accent-orange-500"
                   checked={companyForm.attendance_notifications_enabled}
                   onChange={(e) =>
                     setCompanyForm({
@@ -653,7 +653,7 @@ export default function SettingsPage() {
             <div className="sm:col-span-2 pt-1">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={saving || !configured || schemaMissing}
               >
                 <Save className="h-4 w-4" />

@@ -61,13 +61,13 @@ export default function AttendanceCalendar({
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-base font-bold text-slate-900">{getMonthLabel(year, monthIndex)}</h3>
+        <h3 className="text-base font-bold text-white">{getMonthLabel(year, monthIndex)}</h3>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onPrevMonth}
             aria-label="Previous month"
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.06] transition-colors"
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Prev
           </button>
@@ -75,7 +75,7 @@ export default function AttendanceCalendar({
             type="button"
             onClick={onNextMonth}
             aria-label="Next month"
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.06] transition-colors"
           >
             Next <ChevronRight className="h-3.5 w-3.5" />
           </button>
@@ -84,7 +84,7 @@ export default function AttendanceCalendar({
 
       <div className="grid grid-cols-7 gap-1.5">
         {WEEKDAY_HEADERS.map((name) => (
-          <div key={name} className="py-1.5 text-center text-[11px] font-semibold text-slate-400">
+          <div key={name} className="py-1.5 text-center text-[11px] font-semibold text-zinc-500">
             {name}
           </div>
         ))}
@@ -96,7 +96,7 @@ export default function AttendanceCalendar({
           const style = cell.meta
             ? {
                 backgroundColor: cell.meta.bg,
-                borderColor: selected ? '#4f46e5' : cell.meta.border,
+                borderColor: selected ? '#f97316' : cell.meta.border,
                 color: cell.meta.color,
               }
             : undefined;
@@ -109,11 +109,11 @@ export default function AttendanceCalendar({
               aria-label={`${cell.dateKey}${cell.label ? `: ${cell.label}` : ''}`}
               className={`flex min-h-[60px] sm:min-h-[74px] flex-col justify-between rounded-lg border p-1.5 sm:p-2 text-left transition-all ${
                 selected
-                  ? 'border-indigo-600 ring-2 ring-indigo-600/20'
-                  : 'border-slate-200 bg-white hover:border-indigo-400'
+                  ? 'border-orange-500 ring-2 ring-orange-500/25'
+                  : 'border-white/[0.08] bg-[#08080A] text-zinc-300 hover:border-orange-500/60'
               }`}
             >
-              <span className={`text-xs font-semibold tabular-nums ${cell.isToday ? 'underline decoration-2 underline-offset-2' : ''}`}>
+              <span className={`text-xs font-semibold tabular-nums ${cell.isToday ? 'underline decoration-2 decoration-orange-400 underline-offset-2' : ''}`}>
                 {cell.day}
               </span>
               {cell.label && (
@@ -126,7 +126,7 @@ export default function AttendanceCalendar({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3.5 text-xs text-slate-600">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.08] pt-3.5 text-xs text-zinc-400">
         {LEGEND_KEYS.map((key) => {
           const item = ATTENDANCE_STATUS[key];
           return (

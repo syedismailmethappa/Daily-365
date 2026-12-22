@@ -39,14 +39,14 @@ const EMPTY_SCHEDULE = {
 };
 
 const HOLIDAY_TYPE_BADGES = {
-  public: 'bg-indigo-50 text-indigo-700 ring-indigo-600/15',
-  company: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
-  optional: 'bg-amber-50 text-amber-700 ring-amber-600/15',
+  public: 'bg-orange-500/15 text-orange-300 ring-orange-500/30',
+  company: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
+  optional: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
 };
 
 const inputCls =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-50 disabled:text-slate-500';
-const labelCls = 'mb-1.5 block text-xs font-semibold text-slate-700';
+  'w-full rounded-lg border border-white/10 bg-[#08080A] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 disabled:bg-white/[0.04] disabled:text-zinc-500';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-zinc-300';
 
 export default function SchedulesPage() {
   const { configured, schemaMissing, timezone } = useAuth();
@@ -171,8 +171,8 @@ export default function SchedulesPage() {
     <AppShell>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Work Schedules &amp; Holidays</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight text-white">Work Schedules &amp; Holidays</h1>
+          <p className="mt-1 text-sm text-zinc-400">
             Configure shift timings, unpaid breaks, grace periods, late thresholds, and company holidays.
           </p>
         </div>
@@ -180,7 +180,7 @@ export default function SchedulesPage() {
           {tab === 'schedules' ? (
             <button
               type="button"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
               onClick={() => setSchedModal({ ...EMPTY_SCHEDULE })}
               disabled={!configured || schemaMissing}
             >
@@ -189,7 +189,7 @@ export default function SchedulesPage() {
           ) : (
             <button
               type="button"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
               onClick={() =>
                 setHolidayModal({
                   name: '',
@@ -209,47 +209,47 @@ export default function SchedulesPage() {
       {error && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
         >
           {error}
         </div>
       )}
 
-      <div className="mb-5 inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+      <div className="mb-5 inline-flex rounded-xl border border-white/[0.08] bg-[#08080A] p-1">
         <button
           type="button"
           className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
             tab === 'schedules'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-[#18181D] text-white ring-1 ring-white/10'
+              : 'text-zinc-400 hover:text-white'
           }`}
           onClick={() => setTab('schedules')}
         >
           <CalendarClock className="h-4 w-4" />
           Work Schedules
-          <span className="tabular-nums text-xs text-slate-400">{schedules.length}</span>
+          <span className="tabular-nums text-xs text-zinc-500">{schedules.length}</span>
         </button>
         <button
           type="button"
           className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
             tab === 'holidays'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-[#18181D] text-white ring-1 ring-white/10'
+              : 'text-zinc-400 hover:text-white'
           }`}
           onClick={() => setTab('holidays')}
         >
           <CalendarDays className="h-4 w-4" />
           Holidays
-          <span className="tabular-nums text-xs text-slate-400">{holidays.length}</span>
+          <span className="tabular-nums text-xs text-zinc-500">{holidays.length}</span>
         </button>
       </div>
 
       {tab === 'schedules' ? (
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0E0E10]">
           {loading ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   <SkeletonRow cols={7} />
                   <SkeletonRow cols={7} />
                   <SkeletonRow cols={7} />
@@ -266,7 +266,7 @@ export default function SchedulesPage() {
                   type="button"
                   onClick={() => setSchedModal({ ...EMPTY_SCHEDULE })}
                   disabled={!configured || schemaMissing}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-orange-400 disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" /> Create schedule
                 </button>
@@ -276,7 +276,7 @@ export default function SchedulesPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-white/[0.08] bg-[#08080A]/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                     <th className="whitespace-nowrap px-5 py-3">Schedule Name</th>
                     <th className="whitespace-nowrap px-4 py-3">Shift Time</th>
                     <th className="whitespace-nowrap px-4 py-3 text-right">Break</th>
@@ -286,26 +286,26 @@ export default function SchedulesPage() {
                     <th className="whitespace-nowrap px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   {schedules.map((sched) => (
-                    <tr key={sched.id} className="transition-colors hover:bg-slate-50/70">
+                    <tr key={sched.id} className="transition-colors hover:bg-white/[0.03]">
                       <td className="px-5 py-3.5">
-                        <div className="font-semibold text-slate-900">{sched.name}</div>
-                        <div className="mt-0.5 text-xs text-slate-500">
+                        <div className="font-semibold text-white">{sched.name}</div>
+                        <div className="mt-0.5 text-xs text-zinc-400">
                           {sched.is_default ? 'Company Default' : sched.department?.name || 'Custom'}
                           {sched.is_overnight ? ' · Overnight' : ''}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[13px] text-slate-700 tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-[13px] text-zinc-300 tabular-nums">
                         {formatTimeOfDay(sched.start_time)} – {formatTimeOfDay(sched.end_time)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right text-slate-600 tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right text-zinc-400 tabular-nums">
                         {sched.break_duration_minutes}m
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[13px] font-medium text-slate-900 tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[13px] font-medium text-white tabular-nums">
                         {formatMinutes(getScheduledWorkMinutes(sched))}
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600">
+                      <td className="px-4 py-3.5 text-zinc-300">
                         <div className="flex flex-wrap gap-1">
                           {WEEKDAYS.map((d) => {
                             const isOn = (sched.weekly_working_days || []).includes(d.iso);
@@ -314,8 +314,8 @@ export default function SchedulesPage() {
                                 key={d.iso}
                                 className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
                                   isOn
-                                    ? 'bg-indigo-50 text-indigo-700'
-                                    : 'bg-slate-50 text-slate-300'
+                                    ? 'bg-orange-500/15 text-orange-300'
+                                    : 'bg-white/[0.03] text-zinc-600'
                                 }`}
                               >
                                 {d.short.slice(0, 2)}
@@ -324,14 +324,14 @@ export default function SchedulesPage() {
                           })}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right text-slate-600 tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right text-zinc-400 tabular-nums">
                         {sched.grace_period_minutes}m / {sched.late_threshold_minutes}m
                       </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"
                             onClick={() =>
                               setSchedModal({ ...sched, department_id: sched.department_id || '' })
                             }
@@ -341,7 +341,7 @@ export default function SchedulesPage() {
                           {!sched.is_default && (
                             <button
                               type="button"
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:border-red-200 hover:bg-red-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-500/30 hover:bg-red-500/10"
                               onClick={() => handleDeleteSchedule(sched)}
                               aria-label={`Delete ${sched.name}`}
                             >
@@ -358,8 +358,8 @@ export default function SchedulesPage() {
           )}
         </section>
       ) : (
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <section className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0E0E10]">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] px-5 py-4">
             <div className="w-36">
               <label htmlFor="hol-year" className={labelCls}>
                 Calendar Year
@@ -372,7 +372,7 @@ export default function SchedulesPage() {
                 onChange={(e) => setHolidayYear(Number(e.target.value) || currentYear)}
               />
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-400">
               Holidays are automatically excluded from attendance percentage calculations.
             </p>
           </div>
@@ -380,7 +380,7 @@ export default function SchedulesPage() {
           {loading ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   <SkeletonRow cols={5} />
                   <SkeletonRow cols={5} />
                 </tbody>
@@ -396,7 +396,7 @@ export default function SchedulesPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-white/[0.08] bg-[#08080A]/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                     <th className="whitespace-nowrap px-5 py-3">Holiday</th>
                     <th className="whitespace-nowrap px-4 py-3">Date</th>
                     <th className="whitespace-nowrap px-4 py-3">Type</th>
@@ -404,36 +404,36 @@ export default function SchedulesPage() {
                     <th className="whitespace-nowrap px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   {holidays.map((hol) => (
-                    <tr key={hol.id} className="transition-colors hover:bg-slate-50/70">
-                      <td className="px-5 py-3.5 font-semibold text-slate-900">{hol.name}</td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-700 tabular-nums">
+                    <tr key={hol.id} className="transition-colors hover:bg-white/[0.03]">
+                      <td className="px-5 py-3.5 font-semibold text-white">{hol.name}</td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-zinc-300 tabular-nums">
                         {formatShortDate(hol.holiday_date, timezone)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5">
                         <span
                           className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ring-1 ring-inset ${
                             HOLIDAY_TYPE_BADGES[hol.holiday_type] ||
-                            'bg-slate-50 text-slate-700 ring-slate-600/15'
+                            'bg-white/[0.06] text-zinc-300 ring-white/10'
                           }`}
                         >
                           {hol.holiday_type}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600">{hol.description || '—'}</td>
+                      <td className="px-4 py-3.5 text-zinc-400">{hol.description || '—'}</td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"
                             onClick={() => setHolidayModal({ ...hol })}
                           >
                             <Pencil className="h-3.5 w-3.5" /> Edit
                           </button>
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:border-red-200 hover:bg-red-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-500/30 hover:bg-red-500/10"
                             onClick={() => handleDeleteHoliday(hol)}
                             aria-label={`Delete ${hol.name}`}
                           >
@@ -459,7 +459,7 @@ export default function SchedulesPage() {
             <>
               <button
                 type="button"
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="rounded-lg border border-white/10 bg-[#08080A] px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.06]"
                 onClick={() => setSchedModal(null)}
               >
                 Cancel
@@ -467,7 +467,7 @@ export default function SchedulesPage() {
               <button
                 type="submit"
                 form="sched-form"
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-orange-400 disabled:opacity-50"
                 disabled={saving}
               >
                 {saving ? 'Saving...' : 'Save Schedule'}
@@ -593,8 +593,8 @@ export default function SchedulesPage() {
                       onClick={() => toggleWorkingDay(day.iso)}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                          ? 'border-orange-500 bg-orange-500 text-zinc-950 shadow-sm'
+                          : 'border-white/10 bg-[#08080A] text-zinc-300 hover:border-white/20 hover:bg-white/[0.06]'
                       }`}
                     >
                       {day.short}
@@ -603,19 +603,19 @@ export default function SchedulesPage() {
                 })}
               </div>
             </div>
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-700">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-white/10 bg-[#08080A] px-3 py-2.5 text-sm text-zinc-200">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                className="h-4 w-4 rounded border-white/20 accent-orange-500"
                 checked={schedModal.is_overnight}
                 onChange={(e) => setSchedModal({ ...schedModal, is_overnight: e.target.checked })}
               />
               Overnight shift
             </label>
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-700">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-white/10 bg-[#08080A] px-3 py-2.5 text-sm text-zinc-200">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                className="h-4 w-4 rounded border-white/20 accent-orange-500"
                 checked={schedModal.is_default}
                 onChange={(e) => setSchedModal({ ...schedModal, is_default: e.target.checked })}
               />
@@ -635,7 +635,7 @@ export default function SchedulesPage() {
             <>
               <button
                 type="button"
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="rounded-lg border border-white/10 bg-[#08080A] px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.06]"
                 onClick={() => setHolidayModal(null)}
               >
                 Cancel
@@ -643,7 +643,7 @@ export default function SchedulesPage() {
               <button
                 type="submit"
                 form="hol-form"
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-orange-400 disabled:opacity-50"
                 disabled={saving}
               >
                 {saving ? 'Saving...' : 'Save Holiday'}

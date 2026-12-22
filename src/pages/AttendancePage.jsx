@@ -29,7 +29,7 @@ import {
   utcIsoToLocalTimeInput,
 } from '../utils/date';
 
-const INPUT_CLS = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-all focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/12';
+const INPUT_CLS = 'h-10 w-full rounded-lg border border-white/10 bg-[#08080A] px-3 text-sm text-white outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20';
 
 export default function AttendancePage() {
   const { user, profile, isAdmin, configured, schemaMissing, timezone } = useAuth();
@@ -181,8 +181,8 @@ export default function AttendancePage() {
     <AppShell pageTitle="Attendance">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Attendance</h1>
-          <p className="mt-1 text-sm text-slate-500">Monthly calendar, shift timestamps (UTC stored · {timezone} displayed)</p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Attendance</h1>
+          <p className="mt-1 text-sm text-zinc-400">Monthly calendar, shift timestamps (UTC stored · {timezone} displayed)</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {isAdmin && (
@@ -190,7 +190,7 @@ export default function AttendancePage() {
               value={targetEmployeeId || ''}
               onChange={(e) => setSelectedEmployeeId(e.target.value)}
               aria-label="Inspect employee attendance"
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 outline-none focus:border-indigo-600"
+              className="h-9 rounded-lg border border-white/10 bg-[#08080A] px-3 text-[13px] text-zinc-200 outline-none focus:border-orange-500"
             >
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>
@@ -203,8 +203,8 @@ export default function AttendancePage() {
             type="button"
             onClick={handleQuickAction}
             disabled={saving || !configured || schemaMissing}
-            className={`inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold text-white transition-colors disabled:opacity-60 whitespace-nowrap ${
-              openShift ? 'bg-red-500 hover:bg-red-600' : 'bg-indigo-600 hover:bg-indigo-700'
+            className={`inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap ${
+              openShift ? 'bg-red-500 text-white hover:bg-red-400' : 'bg-orange-500 text-zinc-950 hover:bg-orange-400'
             }`}
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : openShift ? <LogOut className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
@@ -214,38 +214,38 @@ export default function AttendancePage() {
       </div>
 
       {error && (
-        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+        <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>
       )}
 
       {/* Summary strip */}
       <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <span className="text-xs font-medium text-slate-500">Present Days</span>
-          <p className="mt-1 text-2xl font-bold text-emerald-600 tabular-nums">{monthTotals.present}</p>
+        <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+          <span className="text-xs font-medium text-zinc-400">Present Days</span>
+          <p className="mt-1 text-2xl font-bold text-emerald-400 tabular-nums">{monthTotals.present}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <span className="text-xs font-medium text-slate-500">Late Arrivals</span>
-          <p className="mt-1 text-2xl font-bold text-amber-600 tabular-nums">{monthTotals.late}</p>
+        <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+          <span className="text-xs font-medium text-zinc-400">Late Arrivals</span>
+          <p className="mt-1 text-2xl font-bold text-amber-400 tabular-nums">{monthTotals.late}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <span className="text-xs font-medium text-slate-500">Approved Leave</span>
-          <p className="mt-1 text-2xl font-bold text-indigo-600 tabular-nums">{monthTotals.leave}</p>
+        <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+          <span className="text-xs font-medium text-zinc-400">Approved Leave</span>
+          <p className="mt-1 text-2xl font-bold text-orange-400 tabular-nums">{monthTotals.leave}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <span className="text-xs font-medium text-slate-500">Net Work Hours</span>
-          <p className="mt-1 text-2xl font-bold text-slate-900 font-[var(--font-mono)] tabular-nums">{formatMinutes(monthTotals.totalMins)}</p>
+        <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+          <span className="text-xs font-medium text-zinc-400">Net Work Hours</span>
+          <p className="mt-1 text-2xl font-bold text-white font-[var(--font-mono)] tabular-nums">{formatMinutes(monthTotals.totalMins)}</p>
         </div>
       </div>
 
-      <div className="mb-5 inline-flex items-center gap-1 rounded-xl bg-slate-200/70 p-1">
-        <button type="button" onClick={() => setTab('calendar')} className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${tab === 'calendar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>
+      <div className="mb-5 inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#08080A] p-1">
+        <button type="button" onClick={() => setTab('calendar')} className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${tab === 'calendar' ? 'bg-[#18181D] text-white ring-1 ring-white/10' : 'text-zinc-400 hover:text-white'}`}>
           Calendar View
         </button>
-        <button type="button" onClick={() => setTab('history')} className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${tab === 'history' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>
+        <button type="button" onClick={() => setTab('history')} className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${tab === 'history' ? 'bg-[#18181D] text-white ring-1 ring-white/10' : 'text-zinc-400 hover:text-white'}`}>
           History Table ({records.length})
         </button>
         {isAdmin && (
-          <button type="button" onClick={() => setTab('audit')} className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${tab === 'audit' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>
+          <button type="button" onClick={() => setTab('audit')} className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${tab === 'audit' ? 'bg-[#18181D] text-white ring-1 ring-white/10' : 'text-zinc-400 hover:text-white'}`}>
             Audit Log
           </button>
         )}
@@ -253,7 +253,7 @@ export default function AttendancePage() {
 
       {tab === 'calendar' && (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5">
             <AttendanceCalendar
               year={year}
               monthIndex={monthIndex}
@@ -268,17 +268,17 @@ export default function AttendancePage() {
             />
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 h-fit">
+          <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5 h-fit">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-[15px] font-semibold text-slate-900">{formatShortDate(selectedDate, timezone)}</h2>
-                <p className="text-xs text-slate-500">{selectedEmployeeObj?.full_name || 'Employee'}</p>
+                <h2 className="text-[15px] font-semibold text-white">{formatShortDate(selectedDate, timezone)}</h2>
+                <p className="text-xs text-zinc-400">{selectedEmployeeObj?.full_name || 'Employee'}</p>
               </div>
               {isAdmin && (
                 <button
                   type="button"
                   onClick={() => openCorrection(selectedDate, selectedRecord)}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.06]"
                 >
                   <Edit3 className="h-3.5 w-3.5" /> Edit
                 </button>
@@ -286,8 +286,8 @@ export default function AttendancePage() {
             </div>
 
             {selectedHoliday && (
-              <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800">
-                <strong>{selectedHoliday.name}</strong> · {selectedHoliday.holiday_type} holiday
+              <div className="mb-4 rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-xs text-orange-200">
+                <strong className="text-orange-100">{selectedHoliday.name}</strong> · {selectedHoliday.holiday_type} holiday
               </div>
             )}
 
@@ -298,23 +298,23 @@ export default function AttendancePage() {
                 description={isAdmin ? 'Click Edit to add or adjust attendance for this date.' : 'No attendance record exists for this date.'}
               />
             ) : (
-              <div className="divide-y divide-slate-100 text-[13px]">
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Status</span><strong style={{ color: ATTENDANCE_STATUS[selectedRecord.status]?.color }}>{formatStatusLabel(selectedRecord.status)}</strong></div>
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Check-in</span><strong className="font-[var(--font-mono)] tabular-nums">{formatTime(selectedRecord.check_in_at, timezone)}</strong></div>
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Check-out</span><strong className="font-[var(--font-mono)] tabular-nums">{formatTime(selectedRecord.check_out_at, timezone)}</strong></div>
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Net Hours</span><strong className="font-[var(--font-mono)] tabular-nums">{formatMinutes(selectedRecord.total_work_minutes)}</strong></div>
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Break</span><strong className="font-[var(--font-mono)] tabular-nums">{selectedRecord.break_duration_minutes || 0} min</strong></div>
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Late By</span><strong className="font-[var(--font-mono)] tabular-nums">{selectedRecord.late_minutes || 0} min</strong></div>
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Overtime</span><strong className="font-[var(--font-mono)] tabular-nums">{formatMinutes(selectedRecord.overtime_minutes)}</strong></div>
-                <div className="flex justify-between py-2.5"><span className="text-slate-500">Early Departure</span><strong className="font-[var(--font-mono)] tabular-nums">{selectedRecord.early_departure_minutes || 0} min</strong></div>
+              <div className="divide-y divide-white/[0.06] text-[13px]">
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Status</span><strong style={{ color: ATTENDANCE_STATUS[selectedRecord.status]?.color }}>{formatStatusLabel(selectedRecord.status)}</strong></div>
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Check-in</span><strong className="font-[var(--font-mono)] text-white tabular-nums">{formatTime(selectedRecord.check_in_at, timezone)}</strong></div>
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Check-out</span><strong className="font-[var(--font-mono)] text-white tabular-nums">{formatTime(selectedRecord.check_out_at, timezone)}</strong></div>
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Net Hours</span><strong className="font-[var(--font-mono)] text-white tabular-nums">{formatMinutes(selectedRecord.total_work_minutes)}</strong></div>
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Break</span><strong className="font-[var(--font-mono)] text-white tabular-nums">{selectedRecord.break_duration_minutes || 0} min</strong></div>
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Late By</span><strong className="font-[var(--font-mono)] text-white tabular-nums">{selectedRecord.late_minutes || 0} min</strong></div>
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Overtime</span><strong className="font-[var(--font-mono)] text-white tabular-nums">{formatMinutes(selectedRecord.overtime_minutes)}</strong></div>
+                <div className="flex justify-between py-2.5"><span className="text-zinc-400">Early Departure</span><strong className="font-[var(--font-mono)] text-white tabular-nums">{selectedRecord.early_departure_minutes || 0} min</strong></div>
                 {selectedRecord.notes && (
                   <div className="py-3">
-                    <span className="text-xs text-slate-500">Notes</span>
-                    <p className="mt-1 whitespace-pre-wrap text-slate-700">{selectedRecord.notes}</p>
+                    <span className="text-xs text-zinc-500">Notes</span>
+                    <p className="mt-1 whitespace-pre-wrap text-zinc-200">{selectedRecord.notes}</p>
                   </div>
                 )}
                 {selectedRecord.corrected_at && (
-                  <p className="pt-3 text-xs text-slate-400">
+                  <p className="pt-3 text-xs text-zinc-500">
                     Corrected by admin on {formatDateTime(selectedRecord.corrected_at, timezone)}
                   </p>
                 )}
@@ -325,10 +325,10 @@ export default function AttendancePage() {
       )}
 
       {tab === 'history' && (
-        <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-500">
+              <thead className="border-b border-white/[0.08] bg-[#08080A]/80 text-xs font-medium text-zinc-400">
                 <tr>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Check In</th>
@@ -340,7 +340,7 @@ export default function AttendancePage() {
                   {isAdmin && <th className="px-4 py-3 text-right">Action</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {loading ? (
                   <>
                     <SkeletonRow cols={isAdmin ? 8 : 7} />
@@ -350,13 +350,13 @@ export default function AttendancePage() {
                   <tr><td colSpan={isAdmin ? 8 : 7}><EmptyState icon={History} title="No attendance history" description="No attendance records found for this month." /></td></tr>
                 ) : (
                   records.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-medium text-slate-900 tabular-nums whitespace-nowrap">{formatShortDate(row.work_date, timezone)}</td>
-                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-slate-600 tabular-nums whitespace-nowrap">{formatTime(row.check_in_at, timezone)}</td>
-                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-slate-600 tabular-nums whitespace-nowrap">{formatTime(row.check_out_at, timezone)}</td>
-                      <td className="px-4 py-3 text-right font-[var(--font-mono)] text-xs text-slate-800 tabular-nums">{formatMinutes(row.total_work_minutes)}</td>
-                      <td className="px-4 py-3 text-right font-[var(--font-mono)] text-xs text-slate-600 tabular-nums">{formatMinutes(row.overtime_minutes)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-slate-600">{row.late_minutes || 0}</td>
+                    <tr key={row.id} className="hover:bg-white/[0.03]">
+                      <td className="px-4 py-3 font-medium text-white tabular-nums whitespace-nowrap">{formatShortDate(row.work_date, timezone)}</td>
+                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-zinc-300 tabular-nums whitespace-nowrap">{formatTime(row.check_in_at, timezone)}</td>
+                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-zinc-300 tabular-nums whitespace-nowrap">{formatTime(row.check_out_at, timezone)}</td>
+                      <td className="px-4 py-3 text-right font-[var(--font-mono)] text-xs text-zinc-200 tabular-nums">{formatMinutes(row.total_work_minutes)}</td>
+                      <td className="px-4 py-3 text-right font-[var(--font-mono)] text-xs text-zinc-400 tabular-nums">{formatMinutes(row.overtime_minutes)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-zinc-300">{row.late_minutes || 0}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="text-xs font-semibold" style={{ color: ATTENDANCE_STATUS[row.status]?.color }}>
                           {formatStatusLabel(row.status)}
@@ -364,7 +364,7 @@ export default function AttendancePage() {
                       </td>
                       {isAdmin && (
                         <td className="px-4 py-3 text-right">
-                          <button type="button" onClick={() => openCorrection(row.work_date, row)} className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                          <button type="button" onClick={() => openCorrection(row.work_date, row)} className="inline-flex h-8 items-center rounded-lg border border-white/10 bg-[#08080A] px-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.06]">
                             Edit
                           </button>
                         </td>
@@ -379,13 +379,13 @@ export default function AttendancePage() {
       )}
 
       {tab === 'audit' && isAdmin && (
-        <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] overflow-hidden">
           {auditLogs.length === 0 ? (
             <EmptyState icon={History} title="No audit events yet" description="Check-ins, check-outs, leave approvals, and admin corrections are logged automatically." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[13px]">
-                <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-500">
+                <thead className="border-b border-white/[0.08] bg-[#08080A]/80 text-xs font-medium text-zinc-400">
                   <tr>
                     <th className="px-4 py-3">Timestamp</th>
                     <th className="px-4 py-3">Actor</th>
@@ -394,14 +394,14 @@ export default function AttendancePage() {
                     <th className="px-4 py-3">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   {auditLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-slate-600 whitespace-nowrap tabular-nums">{formatDateTime(log.created_at, timezone)}</td>
-                      <td className="px-4 py-3 font-medium text-slate-900">{log.actor?.full_name || log.actor?.email || 'System'}</td>
-                      <td className="px-4 py-3 text-slate-700 capitalize">{String(log.action || '').replace(/_/g, ' ')}</td>
-                      <td className="px-4 py-3 text-slate-500">{log.entity_type}</td>
-                      <td className="px-4 py-3 font-[var(--font-mono)] text-[11px] text-slate-500 max-w-xs truncate">{JSON.stringify(log.details)}</td>
+                    <tr key={log.id} className="hover:bg-white/[0.03]">
+                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-zinc-400 whitespace-nowrap tabular-nums">{formatDateTime(log.created_at, timezone)}</td>
+                      <td className="px-4 py-3 font-medium text-white">{log.actor?.full_name || log.actor?.email || 'System'}</td>
+                      <td className="px-4 py-3 text-zinc-200 capitalize">{String(log.action || '').replace(/_/g, ' ')}</td>
+                      <td className="px-4 py-3 text-zinc-400">{log.entity_type}</td>
+                      <td className="px-4 py-3 font-[var(--font-mono)] text-[11px] text-zinc-500 max-w-xs truncate">{JSON.stringify(log.details)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -418,10 +418,10 @@ export default function AttendancePage() {
           onClose={() => setCorrectionModal(null)}
           footer={
             <>
-              <button type="button" onClick={() => setCorrectionModal(null)} className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <button type="button" onClick={() => setCorrectionModal(null)} className="h-9 rounded-lg border border-white/10 bg-[#08080A] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.06]">
                 Cancel
               </button>
-              <button type="submit" form="corr-form" disabled={saving} className="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+              <button type="submit" form="corr-form" disabled={saving} className="h-9 rounded-lg bg-orange-500 px-4 text-xs font-semibold text-zinc-950 hover:bg-orange-400 disabled:opacity-60">
                 {saving ? 'Saving...' : 'Save Correction'}
               </button>
             </>
@@ -429,15 +429,15 @@ export default function AttendancePage() {
         >
           <form id="corr-form" className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={handleCorrectionSubmit}>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700">Check-in time</label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Check-in time</label>
               <input type="time" className={INPUT_CLS} value={correctionModal.checkInTime} onChange={(e) => setCorrectionModal({ ...correctionModal, checkInTime: e.target.value })} />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700">Check-out time</label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Check-out time</label>
               <input type="time" className={INPUT_CLS} value={correctionModal.checkOutTime} onChange={(e) => setCorrectionModal({ ...correctionModal, checkOutTime: e.target.value })} />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-xs font-medium text-slate-700">Status</label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Status</label>
               <select className={INPUT_CLS} value={correctionModal.status} onChange={(e) => setCorrectionModal({ ...correctionModal, status: e.target.value })}>
                 {Object.entries(ATTENDANCE_STATUS).map(([key, item]) => (
                   <option key={key} value={key}>{item.label}</option>
@@ -445,10 +445,10 @@ export default function AttendancePage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-xs font-medium text-slate-700">Admin note</label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Admin note</label>
               <textarea
                 rows={3}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/12"
+                className="w-full rounded-lg border border-white/10 bg-[#08080A] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
                 value={correctionModal.notes}
                 onChange={(e) => setCorrectionModal({ ...correctionModal, notes: e.target.value })}
                 placeholder="Explain why this record was adjusted..."
