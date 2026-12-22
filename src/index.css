@@ -70,8 +70,24 @@
   }
 }
 
+@keyframes auth3dEnter {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(-8deg) translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1100px) rotateY(0deg) translateY(0) scale(1);
+  }
+}
+
 .animate-fade-up {
   animation: d365FadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-auth-3d {
+  animation: auth3dEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: center left;
 }
 
 .animate-toast-in {
@@ -80,6 +96,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
+  .animate-auth-3d,
   .animate-toast-in {
     animation: none !important;
   }

@@ -13,17 +13,17 @@ export default function ThankYou() {
       title={`Welcome, ${name}`}
       subtitle="You have signed in successfully to your workspace."
     >
-      <div className="rounded-xl border border-white/10 bg-[#080B16] p-5 text-center">
-        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+      <div className="rounded-xl border border-white/10 bg-[#08080A] p-5 text-center">
+        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
           <CheckCircle2 className="h-5 w-5" />
         </div>
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-zinc-300">
           Every Day Counts. Head to your dashboard to track attendance and manage requests.
         </p>
       </div>
       <Link
         to="/dashboard"
-        className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-colors"
+        className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-zinc-950 shadow-lg shadow-orange-500/20 hover:bg-orange-400 transition-colors"
       >
         Continue to dashboard <ArrowRight className="h-4 w-4" />
       </Link>

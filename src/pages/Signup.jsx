@@ -57,7 +57,7 @@ export default function Signup() {
   };
 
   const strengthLabel = ['Too weak', 'Fair', 'Good', 'Strong', 'Excellent'][strength];
-  const strengthColors = ['bg-red-500', 'bg-red-500', 'bg-amber-400', 'bg-emerald-400', 'bg-indigo-400'];
+  const strengthColors = ['bg-red-500', 'bg-red-500', 'bg-amber-400', 'bg-emerald-400', 'bg-orange-500'];
 
   return (
     <AuthLayout
@@ -76,17 +76,17 @@ export default function Signup() {
 
       <form onSubmit={submit} noValidate className="space-y-3.5">
         <div className="space-y-1.5">
-          <label htmlFor="name" className="block text-[13px] font-medium text-slate-300">
+          <label htmlFor="name" className="block text-[13px] font-medium text-zinc-300">
             Full name
           </label>
           <div
-            className={`flex h-11 items-center rounded-lg border bg-[#080B16] transition-all ${
+            className={`flex h-11 items-center rounded-lg border bg-[#08080A] transition-all ${
               errors.name
                 ? 'border-red-500/70 focus-within:border-red-400 focus-within:ring-3 focus-within:ring-red-500/20'
-                : 'border-white/10 hover:border-white/20 focus-within:border-indigo-500 focus-within:ring-3 focus-within:ring-indigo-500/20'
+                : 'border-white/10 hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
             }`}
           >
-            <User className="ml-3.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            <User className="ml-3.5 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
             <input
               id="name"
               value={form.name}
@@ -97,7 +97,7 @@ export default function Signup() {
               placeholder="Alex Morgan"
               autoComplete="name"
               aria-invalid={Boolean(errors.name)}
-              className="h-full w-full border-0 bg-transparent px-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none"
+              className="h-full w-full border-0 bg-transparent px-3 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none"
             />
           </div>
           {errors.name && <p className="text-xs text-red-400">{errors.name}</p>}
@@ -105,17 +105,17 @@ export default function Signup() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1.5">
-            <label htmlFor="signup-email" className="block text-[13px] font-medium text-slate-300">
+            <label htmlFor="signup-email" className="block text-[13px] font-medium text-zinc-300">
               Work email
             </label>
             <div
-              className={`flex h-11 items-center rounded-lg border bg-[#080B16] transition-all ${
+              className={`flex h-11 items-center rounded-lg border bg-[#08080A] transition-all ${
                 errors.email
                   ? 'border-red-500/70 focus-within:border-red-400 focus-within:ring-3 focus-within:ring-red-500/20'
-                  : 'border-white/10 hover:border-white/20 focus-within:border-indigo-500 focus-within:ring-3 focus-within:ring-indigo-500/20'
+                  : 'border-white/10 hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
               }`}
             >
-              <Mail className="ml-3 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <Mail className="ml-3 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
               <input
                 id="signup-email"
                 type="email"
@@ -127,25 +127,25 @@ export default function Signup() {
                 placeholder="you@company.com"
                 autoComplete="email"
                 aria-invalid={Boolean(errors.email)}
-                className="h-full w-full border-0 bg-transparent px-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none min-w-0"
+                className="h-full w-full border-0 bg-transparent px-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none min-w-0"
               />
             </div>
             {errors.email && <p className="text-xs text-red-400">{errors.email}</p>}
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="company-name" className="block text-[13px] font-medium text-slate-300">
+            <label htmlFor="company-name" className="block text-[13px] font-medium text-zinc-300">
               Organization
             </label>
-            <div className="flex h-11 items-center rounded-lg border border-white/10 bg-[#080B16] transition-all hover:border-white/20 focus-within:border-indigo-500 focus-within:ring-3 focus-within:ring-indigo-500/20">
-              <Building2 className="ml-3 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            <div className="flex h-11 items-center rounded-lg border border-white/10 bg-[#08080A] transition-all hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20">
+              <Building2 className="ml-3 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
               <input
                 id="company-name"
                 value={form.companyName}
                 onChange={(event) => setForm({ ...form, companyName: event.target.value })}
                 placeholder="Acme Corp"
                 autoComplete="organization"
-                className="h-full w-full border-0 bg-transparent px-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none min-w-0"
+                className="h-full w-full border-0 bg-transparent px-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none min-w-0"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ export default function Signup() {
                 />
               ))}
             </div>
-            <span className="min-w-[56px] text-right text-xs font-medium text-slate-400">
+            <span className="min-w-[56px] text-right text-xs font-medium text-zinc-400">
               {strengthLabel}
             </span>
           </div>
@@ -200,7 +200,7 @@ export default function Signup() {
         />
 
         <div className="pt-0.5">
-          <label className="flex items-start gap-2.5 text-[13px] text-slate-400 select-none">
+          <label className="flex items-start gap-2.5 text-[13px] text-zinc-400 select-none">
             <input
               type="checkbox"
               checked={terms}
@@ -208,11 +208,11 @@ export default function Signup() {
                 setTerms(e.target.checked);
                 setErrors({ ...errors, terms: '' });
               }}
-              className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#080B16] accent-indigo-500"
+              className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#08080A] accent-orange-500"
             />
             <span>
               I agree to the{' '}
-              <a href="#terms" className="font-medium text-indigo-400 hover:text-indigo-300">
+              <a href="#terms" className="font-medium text-orange-400 hover:text-orange-300">
                 Terms and Conditions
               </a>
             </span>
@@ -223,7 +223,7 @@ export default function Signup() {
         <button
           type="submit"
           disabled={loading || !configured}
-          className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E1220] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-zinc-950 shadow-lg shadow-orange-500/20 transition-all hover:bg-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E0E10] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>
@@ -236,9 +236,9 @@ export default function Signup() {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-[13px] text-slate-400">
+      <p className="mt-5 text-center text-[13px] text-zinc-400">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors">
+        <Link to="/login" className="font-semibold text-orange-400 hover:text-orange-300 transition-colors">
           Sign in
         </Link>
       </p>
