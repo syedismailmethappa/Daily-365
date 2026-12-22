@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { isSupabaseConfigured, setRememberSession, supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
@@ -16,6 +16,18 @@ function getRedirectUrl(path) {
   return new URL(`${basePath}${path}`, window.location.origin).toString();
 }
 
+function readRecoveryFromLocation() {
+  if (typeof window === 'undefined') return false;
+  const search = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  return hash.get('type') === 'recovery'
+    || search.get('type') === 'recovery'
+    || (window.location.pathname.endsWith('/reset-password') && search.has('code'));
+}
+
+// Capture before Supabase detectSessionInUrl clears the hash fragment.
+const initialRecoveryFromUrl = readRecoveryFromLocation();
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -25,7 +37,8 @@ export function AuthProvider({ children }) {
   const [profileLoading, setProfileLoading] = useState(false);
   const [schemaMissing, setSchemaMissing] = useState(false);
   const [initializationError, setInitializationError] = useState('');
-  const [recoverySession, setRecoverySession] = useState(false);
+  const [recoverySession, setRecoverySession] = useState(initialRecoveryFromUrl);
+  const recoveryActiveRef = useRef(initialRecoveryFromUrl);
 
   const loadProfileData = useCallback(async (userId) => {
     if (!supabase || !userId) {
@@ -108,13 +121,14 @@ export function AuthProvider({ children }) {
       if (!active) return;
       setSession(nextSession);
       setLoading(false);
-      const search = new URLSearchParams(window.location.search);
-      const hash = new URLSearchParams(window.location.hash.slice(1));
-      const resetCallback = window.location.pathname.endsWith('/reset-password')
-        && (search.has('code') || hash.get('type') === 'recovery');
-      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && resetCallback)) {
+      const urlIsRecovery = readRecoveryFromLocation();
+      if (event === 'PASSWORD_RECOVERY' || urlIsRecovery) {
+        recoveryActiveRef.current = true;
         setRecoverySession(true);
-      } else if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+      } else if (event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        recoveryActiveRef.current = false;
+        setRecoverySession(false);
+      } else if (event === 'SIGNED_IN' && !recoveryActiveRef.current) {
         setRecoverySession(false);
       }
       if (!nextSession?.user) {
@@ -130,6 +144,10 @@ export function AuthProvider({ children }) {
           setInitializationError(error.message);
         } else {
           setSession(data.session);
+          if (readRecoveryFromLocation()) {
+            recoveryActiveRef.current = true;
+            setRecoverySession(true);
+          }
         }
         setLoading(false);
       })
@@ -169,6 +187,10 @@ export function AuthProvider({ children }) {
     configured: isSupabaseConfigured,
     initializationError,
     recoverySession,
+    clearRecoverySession: () => {
+      recoveryActiveRef.current = false;
+      setRecoverySession(false);
+    },
     refreshProfile: () => loadProfileData(session?.user?.id),
     refreshUnreadCount,
     refreshCompanySettings,

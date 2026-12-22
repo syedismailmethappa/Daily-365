@@ -1,20 +1,26 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, DoorOpen } from 'lucide-react';
 import BrandLogo from '../components/common/BrandLogo';
 import OfficeDoorScene3D from '../components/welcome/OfficeDoorScene3D';
 import { useAuth } from '../context/AuthContext';
+import { playDoorAndWalkSound } from '../utils/officeAudio';
 
 export default function WelcomeOffice() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isOpening, setIsOpening] = useState(false);
   const [doorHovered, setDoorHovered] = useState(false);
+  const openingRef = useRef(false);
 
   const destination = user ? '/dashboard' : '/login';
 
   const handleOpenDoor = useCallback(() => {
-    setIsOpening((prev) => (prev ? prev : true));
+    if (openingRef.current) return;
+    openingRef.current = true;
+    const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    playDoorAndWalkSound({ reducedMotion });
+    setIsOpening(true);
   }, []);
 
   const handleTransitionComplete = useCallback(() => {
@@ -61,7 +67,7 @@ export default function WelcomeOffice() {
         <div
           aria-hidden="true"
           className={`pointer-events-none fixed inset-0 bg-[#060606] transition-opacity duration-500 ease-out ${
-            isOpening ? 'opacity-100 delay-[900ms]' : 'opacity-0'
+            isOpening ? 'opacity-100 delay-[1200ms]' : 'opacity-0'
           }`}
         />
       </div>

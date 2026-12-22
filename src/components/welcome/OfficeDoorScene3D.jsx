@@ -20,46 +20,6 @@ function detectSoftwareGl() {
   }
 }
 
-function playDoorOpenSound() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-
-    // Subtle metallic latch release click
-    const clickOsc = ctx.createOscillator();
-    const clickGain = ctx.createGain();
-    clickOsc.type = 'triangle';
-    clickOsc.frequency.setValueAtTime(520, now);
-    clickOsc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
-    clickGain.gain.setValueAtTime(0.08, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-    clickOsc.connect(clickGain).connect(ctx.destination);
-    clickOsc.start(now);
-    clickOsc.stop(now + 0.08);
-
-    // Warm low pneumatic chime / swell as the lobby opens
-    const swellOsc = ctx.createOscillator();
-    const swellGain = ctx.createGain();
-    swellOsc.type = 'sine';
-    swellOsc.frequency.setValueAtTime(196, now + 0.06);
-    swellOsc.frequency.exponentialRampToValueAtTime(293.66, now + 0.65);
-    swellGain.gain.setValueAtTime(0.001, now + 0.06);
-    swellGain.gain.linearRampToValueAtTime(0.045, now + 0.25);
-    swellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-    swellOsc.connect(swellGain).connect(ctx.destination);
-    swellOsc.start(now + 0.06);
-    swellOsc.stop(now + 0.95);
-
-    window.setTimeout(() => {
-      ctx.close?.().catch(() => {});
-    }, 1200);
-  } catch {
-    // Ignore audio errors on restricted devices
-  }
-}
-
 function createWallStoneTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -356,9 +316,6 @@ export default function OfficeDoorScene3D({ isOpening, onHoverChange, onDoorClic
 
   useEffect(() => {
     isOpeningRef.current = isOpening;
-    if (isOpening) {
-      playDoorOpenSound();
-    }
   }, [isOpening]);
 
   useEffect(() => {
@@ -902,14 +859,17 @@ export default function OfficeDoorScene3D({ isOpening, onHoverChange, onDoorClic
       } else {
         const glideDelay = prefersReducedMotion ? 0.05 : 0.22;
         const glideT = Math.max(0, openElapsed - glideDelay);
-        const targetZ = glideT > 0 ? -1.45 : baseCam.z - 0.35;
-        const targetY = glideT > 0 ? 1.72 : baseCam.y;
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 3.6, delta);
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, 2.6, delta);
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, prefersReducedMotion ? 10 : 2.15, delta);
-        camera.lookAt(0, 1.82, -5.2);
+        const stepPhase = (glideT / 0.35) * Math.PI;
+        const walkBob = glideT > 0 && !prefersReducedMotion ? Math.abs(Math.sin(stepPhase)) * 0.034 : 0;
+        const walkSway = glideT > 0 && !prefersReducedMotion ? Math.cos(stepPhase) * 0.018 : 0;
+        const targetZ = glideT > 0 ? -1.65 : baseCam.z - 0.35;
+        const targetY = (glideT > 0 ? 1.72 : baseCam.y) + walkBob;
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, walkSway, 4.2, delta);
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, 5.2, delta);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, prefersReducedMotion ? 10 : 1.95, delta);
+        camera.lookAt(walkSway * 0.4, 1.82 + walkBob * 0.5, -5.2);
 
-        const doneAt = prefersReducedMotion ? 0.45 : 1.38;
+        const doneAt = prefersReducedMotion ? 0.55 : 1.75;
         if (!finished && openElapsed >= doneAt) {
           finished = true;
           callbacksRef.current.onTransitionComplete?.();
