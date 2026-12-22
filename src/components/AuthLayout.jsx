@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import BrandLogo from './common/BrandLogo';
 import AuthScene3D from './auth/AuthScene3D';
 
@@ -7,18 +8,18 @@ export default function AuthLayout({ children, title, subtitle, eyebrow = '' }) 
       {/* Full-screen interactive 3D background: employees walking into the office */}
       <div className="fixed inset-0 z-0">
         <AuthScene3D />
-        {/* Soft vignette for readability — zero backdrop-filter over WebGL */}
+        {/* Mobile frosted smoked-glass veil vs solid black vignette on laptop/desktop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060606]/35 via-[#060606]/15 to-[#060606]/80"
+          className="pointer-events-none absolute inset-0 backdrop-blur-[3px] bg-gradient-to-br from-white/[0.08] via-orange-500/[0.06] to-[#060606]/35 md:backdrop-blur-none md:bg-gradient-to-r md:from-[#060606]/35 md:via-[#060606]/15 md:to-[#060606]/80"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#060606]/85 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#060606]/35 to-transparent md:h-28 md:from-[#060606]/85"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060606]/90 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#060606]/45 to-transparent md:h-40 md:from-[#060606]/90"
         />
       </div>
 
@@ -26,14 +27,20 @@ export default function AuthLayout({ children, title, subtitle, eyebrow = '' }) 
       <div className="relative z-10 flex min-h-screen w-full flex-col justify-between px-4 py-6 sm:px-8 lg:px-14">
         {/* Top bar branding over 3D scene */}
         <header className="flex items-center justify-between">
-          <BrandLogo light name="Employee Portal" />
+          <Link
+            to="/"
+            className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+            aria-label="Back to office entrance"
+          >
+            <BrandLogo light name="Employee Portal" />
+          </Link>
         </header>
 
-        {/* Main stage: left open to admire 3D employees walking into office, right holds dark form card */}
+        {/* Main stage: mobile gets frosted glass card; laptop/desktop keeps solid black card */}
         <main className="my-6 flex flex-1 items-center justify-center lg:justify-end">
           <section
             key={title}
-            className="animate-auth-3d w-full max-w-[440px] rounded-2xl border border-white/[0.11] bg-[#0B0B0E]/95 px-6 py-8 shadow-2xl shadow-black/85 sm:px-9 sm:py-10"
+            className="animate-auth-3d w-full max-w-[440px] rounded-2xl border border-white/20 bg-white/[0.08] px-6 py-8 shadow-2xl shadow-black/50 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-inset ring-white/15 sm:px-9 sm:py-10 md:border-white/[0.11] md:bg-[#0B0B0E]/95 md:shadow-black/85 md:backdrop-blur-none md:backdrop-saturate-100 md:ring-0"
           >
             {eyebrow && (
               <p className="mb-2 text-xs font-semibold tracking-wide text-orange-400">{eyebrow}</p>
@@ -42,7 +49,7 @@ export default function AuthLayout({ children, title, subtitle, eyebrow = '' }) 
               {title}
             </h1>
             {subtitle && (
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+              <p className="mt-2 text-sm leading-relaxed text-zinc-200 md:text-zinc-400">
                 {subtitle}
               </p>
             )}

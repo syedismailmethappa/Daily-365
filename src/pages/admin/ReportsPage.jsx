@@ -35,8 +35,8 @@ const REPORT_TYPES = [
 ];
 
 const inputCls =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20';
-const labelCls = 'mb-1.5 block text-xs font-semibold text-slate-600';
+  'w-full rounded-lg border border-white/10 bg-[#08080A] px-3 py-2 text-sm text-white outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20';
+const labelCls = 'mb-1.5 block text-xs font-semibold text-zinc-300';
 
 export default function ReportsPage() {
   const { configured, schemaMissing, timezone } = useAuth();
@@ -300,10 +300,10 @@ export default function ReportsPage() {
     <AppShell>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Reports &amp; Analytics</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight text-white">Reports &amp; Analytics</h1>
+          <p className="mt-1 text-sm text-zinc-400">
             Attendance, hours, and leave metrics excluding company holidays ·{' '}
-            <span className="tabular-nums font-medium text-slate-700">
+            <span className="tabular-nums font-medium text-zinc-200">
               {formatShortDate(startDate, timezone)} to {formatShortDate(endDate, timezone)}
             </span>
           </p>
@@ -311,14 +311,14 @@ export default function ReportsPage() {
         <div className="no-print flex items-center gap-2.5">
           <button
             type="button"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-white/10 bg-[#0E0E10] px-3.5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"
             onClick={() => window.print()}
           >
             <Printer className="h-4 w-4" /> Print Report
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
             onClick={handleExport}
             disabled={reportPayload.rows.length === 0}
           >
@@ -330,22 +330,22 @@ export default function ReportsPage() {
       {error && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
         >
           {error}
         </div>
       )}
 
       <div className="no-print mb-5 overflow-x-auto pb-1">
-        <div className="inline-flex min-w-max rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+        <div className="inline-flex min-w-max rounded-xl border border-white/[0.08] bg-[#08080A] p-1">
           {REPORT_TYPES.map((item) => (
             <button
               key={item.id}
               type="button"
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
                 reportType === item.id
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#18181D] text-white ring-1 ring-white/10'
+                  : 'text-zinc-400 hover:text-white'
               }`}
               onClick={() => setReportType(item.id)}
             >
@@ -355,7 +355,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <section className="no-print mb-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+      <section className="no-print mb-5 rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4 sm:p-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="rep-start" className={labelCls}>From Date</label>
@@ -414,27 +414,27 @@ export default function ReportsPage() {
 
       {!loading && configured && !schemaMissing && (
         <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Average Attendance</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+            <p className="text-xs font-medium text-zinc-400">Average Attendance</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-orange-400 tabular-nums">
               {overviewStats.avgPct}%
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Present Days Logged</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+            <p className="text-xs font-medium text-zinc-400">Present Days Logged</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-white tabular-nums">
               {overviewStats.totalPresent}
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Total Work Hours</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+            <p className="text-xs font-medium text-zinc-400">Total Work Hours</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-white tabular-nums">
               {minutesToDecimalHours(overviewStats.totalMinutes)}h
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Total Overtime</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-4">
+            <p className="text-xs font-medium text-zinc-400">Total Overtime</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-white tabular-nums">
               {minutesToDecimalHours(overviewStats.totalOvertime)}h
             </p>
           </div>
@@ -442,62 +442,65 @@ export default function ReportsPage() {
       )}
 
       {chartData.length > 0 && reportType !== 'leave' && (
-        <section className="mb-5 rounded-xl border border-slate-200 bg-white p-5">
+        <section className="mb-5 rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-white">
                 {reportType === 'overtime'
                   ? 'Overtime Hours Comparison'
                   : reportType === 'hours'
                     ? 'Total Working Hours Comparison'
                     : 'Attendance Percentage Overview'}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-zinc-400">
                 {reportType === 'department' ? 'Grouped by department' : 'Top employees in selected range'}
               </p>
             </div>
-            <span className="text-xs font-medium text-slate-400 tabular-nums">
+            <span className="text-xs font-medium text-zinc-500 tabular-nums">
               {chartData.length} {reportType === 'department' ? 'departments' : 'employees'}
             </span>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer>
               <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 12, fill: '#64748b' }}
-                  axisLine={{ stroke: '#e2e8f0' }}
+                  tick={{ fontSize: 12, fill: '#a1a1aa' }}
+                  axisLine={{ stroke: '#27272a' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: '#a1a1aa' }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `${v}${chartUnit}`}
                 />
                 <Tooltip
-                  cursor={{ fill: '#f8fafc' }}
+                  cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                   formatter={(value) => [`${value}${chartUnit}`, reportType === 'overtime' ? 'Overtime' : reportType === 'hours' ? 'Hours' : 'Attendance']}
                   contentStyle={{
+                    backgroundColor: '#141418',
                     borderRadius: 10,
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    color: '#f4f4f5',
                     fontSize: 12,
                   }}
+                  itemStyle={{ color: '#e4e4e7' }}
+                  labelStyle={{ color: '#a1a1aa', marginBottom: 4 }}
                 />
-                <Bar dataKey="value" fill="#4f46e5" radius={[6, 6, 0, 0]} maxBarSize={44} />
+                <Bar dataKey="value" fill="#f97316" radius={[6, 6, 0, 0]} maxBarSize={44} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0E0E10]">
         {loading ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 <SkeletonRow cols={6} />
                 <SkeletonRow cols={6} />
                 <SkeletonRow cols={6} />
@@ -514,7 +517,7 @@ export default function ReportsPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-white/[0.08] bg-[#08080A]/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   {reportPayload.headers.map((h) => (
                     <th key={h} className="whitespace-nowrap px-4 py-3">
                       {h}
@@ -522,14 +525,14 @@ export default function ReportsPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {reportPayload.rows.map((row, idx) => (
-                  <tr key={idx} className="transition-colors hover:bg-slate-50/70">
+                  <tr key={idx} className="transition-colors hover:bg-white/[0.03]">
                     {row.map((cell, cIdx) => (
                       <td
                         key={cIdx}
                         className={`px-4 py-3 tabular-nums ${
-                          cIdx === 0 ? 'font-medium text-slate-900' : 'text-slate-600'
+                          cIdx === 0 ? 'font-medium text-white' : 'text-zinc-300'
                         }`}
                       >
                         {cell}

@@ -31,13 +31,13 @@ const EMPTY_INVITE = {
   role: 'employee',
 };
 
-const INPUT_CLS = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/12';
-const LABEL_CLS = 'block text-xs font-medium text-slate-700 mb-1.5';
+const INPUT_CLS = 'h-10 w-full rounded-lg border border-white/10 bg-[#08080A] px-3 text-sm text-white placeholder:text-zinc-500 outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20';
+const LABEL_CLS = 'block text-xs font-medium text-zinc-300 mb-1.5';
 
 function Avatar({ name, url }) {
   const initials = (name || 'U').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || 'U';
   return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700 overflow-hidden ring-1 ring-indigo-100">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500/15 text-xs font-semibold text-orange-400 overflow-hidden ring-1 ring-orange-500/30">
       {url ? <img src={url} alt={name} referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : initials}
     </div>
   );
@@ -201,15 +201,15 @@ export default function EmployeesPage() {
     <AppShell pageTitle="Employees" searchValue={searchTerm} onSearchChange={setSearchTerm}>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Employees & Departments</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage staff profiles, secure invitations, schedules, and department teams</p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Employees & Departments</h1>
+          <p className="mt-1 text-sm text-zinc-400">Manage staff profiles, secure invitations, schedules, and department teams</p>
         </div>
         {tab === 'departments' ? (
           <button
             type="button"
             disabled={!configured || schemaMissing}
             onClick={() => setDeptModal({ name: '', description: '', head_name: '' })}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-[13px] font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-60 whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-orange-500 px-4 text-[13px] font-semibold text-zinc-950 shadow-sm shadow-orange-500/20 hover:bg-orange-400 disabled:opacity-60 whitespace-nowrap"
           >
             <Plus className="h-4 w-4" /> Add Department
           </button>
@@ -218,7 +218,7 @@ export default function EmployeesPage() {
             type="button"
             disabled={!configured || schemaMissing}
             onClick={() => setInviteOpen(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-[13px] font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-60 whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-orange-500 px-4 text-[13px] font-semibold text-zinc-950 shadow-sm shadow-orange-500/20 hover:bg-orange-400 disabled:opacity-60 whitespace-nowrap"
           >
             <UserPlus className="h-4 w-4" /> Add Employee
           </button>
@@ -226,15 +226,15 @@ export default function EmployeesPage() {
       </div>
 
       {error && (
-        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+        <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>
       )}
 
-      <div className="mb-5 inline-flex items-center gap-1 rounded-xl bg-slate-200/70 p-1">
+      <div className="mb-5 inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#08080A] p-1">
         <button
           type="button"
           onClick={() => setTab('employees')}
           className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
-            tab === 'employees' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            tab === 'employees' ? 'bg-[#18181D] text-white ring-1 ring-white/10' : 'text-zinc-400 hover:text-white'
           }`}
         >
           Employees ({employees.length})
@@ -243,7 +243,7 @@ export default function EmployeesPage() {
           type="button"
           onClick={() => setTab('departments')}
           className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
-            tab === 'departments' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            tab === 'departments' ? 'bg-[#18181D] text-white ring-1 ring-white/10' : 'text-zinc-400 hover:text-white'
           }`}
         >
           Departments ({departments.length})
@@ -251,13 +251,13 @@ export default function EmployeesPage() {
       </div>
 
       {tab === 'employees' ? (
-        <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
+        <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] overflow-hidden">
+          <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] p-4">
             <select
               value={filterDept}
               onChange={(e) => setFilterDept(e.target.value)}
               aria-label="Filter department"
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 outline-none focus:border-indigo-600"
+              className="h-9 rounded-lg border border-white/10 bg-[#08080A] px-3 text-[13px] text-zinc-200 outline-none focus:border-orange-500"
             >
               <option value="all">All departments</option>
               {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
@@ -266,21 +266,21 @@ export default function EmployeesPage() {
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
               aria-label="Filter status"
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 outline-none focus:border-indigo-600"
+              className="h-9 rounded-lg border border-white/10 bg-[#08080A] px-3 text-[13px] text-zinc-200 outline-none focus:border-orange-500"
             >
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="invited">Invited</option>
               <option value="inactive">Inactive</option>
             </select>
-            <span className="ml-auto text-xs text-slate-500 tabular-nums">
+            <span className="ml-auto text-xs text-zinc-500 tabular-nums">
               {filteredEmployees.length} record(s)
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="bg-slate-50/80 text-xs font-medium text-slate-500 border-b border-slate-200">
+              <thead className="bg-[#08080A]/80 text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
                 <tr>
                   <th className="px-4 py-3">Employee</th>
                   <th className="px-4 py-3">Employee ID</th>
@@ -291,7 +291,7 @@ export default function EmployeesPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {loading ? (
                   <>
                     <SkeletonRow cols={7} />
@@ -310,7 +310,7 @@ export default function EmployeesPage() {
                             type="button"
                             disabled={!configured || schemaMissing}
                             onClick={() => setInviteOpen(true)}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-500 px-4 text-xs font-semibold text-zinc-950 hover:bg-orange-400 disabled:opacity-60"
                           >
                             <UserPlus className="h-3.5 w-3.5" /> Invite Employee
                           </button>
@@ -320,7 +320,7 @@ export default function EmployeesPage() {
                   </tr>
                 ) : (
                   filteredEmployees.map((emp) => (
-                    <tr key={emp.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={emp.id} className="hover:bg-white/[0.03] transition-colors">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <Avatar name={emp.full_name || emp.email} url={emp.avatar_url} />
@@ -328,23 +328,23 @@ export default function EmployeesPage() {
                             <button
                               type="button"
                               onClick={() => setViewingEmployee(emp)}
-                              className="font-semibold text-slate-900 hover:text-indigo-600 transition-colors text-left"
+                              className="font-semibold text-white hover:text-orange-400 transition-colors text-left"
                             >
                               {emp.full_name || 'Unnamed'}
                             </button>
-                            <p className="truncate text-xs text-slate-500">{emp.email}</p>
+                            <p className="truncate text-xs text-zinc-400">{emp.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-slate-600 whitespace-nowrap">{emp.employee_id || '—'}</td>
-                      <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{emp.department?.name || '—'}</td>
-                      <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{emp.designation || '—'}</td>
-                      <td className="px-4 py-3 capitalize text-slate-600 whitespace-nowrap">{emp.role}</td>
+                      <td className="px-4 py-3 font-[var(--font-mono)] text-xs text-zinc-300 whitespace-nowrap">{emp.employee_id || '—'}</td>
+                      <td className="px-4 py-3 text-zinc-200 whitespace-nowrap">{emp.department?.name || '—'}</td>
+                      <td className="px-4 py-3 text-zinc-400 whitespace-nowrap">{emp.designation || '—'}</td>
+                      <td className="px-4 py-3 capitalize text-zinc-300 whitespace-nowrap">{emp.role}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
                           className="text-xs font-semibold capitalize"
                           style={{
-                            color: emp.employment_status === 'active' ? '#16a34a' : emp.employment_status === 'invited' ? '#4f46e5' : '#64748b',
+                            color: emp.employment_status === 'active' ? '#4ade80' : emp.employment_status === 'invited' ? '#fb923c' : '#a1a1aa',
                           }}
                         >
                           {emp.employment_status}
@@ -355,7 +355,7 @@ export default function EmployeesPage() {
                           <button
                             type="button"
                             onClick={() => setEditingEmployee({ ...emp })}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#08080A] px-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.06]"
                           >
                             <Edit3 className="h-3.5 w-3.5" /> Edit
                           </button>
@@ -363,7 +363,7 @@ export default function EmployeesPage() {
                             type="button"
                             onClick={() => handleToggleStatus(emp)}
                             title={emp.employment_status === 'active' ? 'Deactivate' : 'Activate'}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#08080A] text-zinc-400 hover:bg-white/[0.06] hover:text-white"
                           >
                             {emp.employment_status === 'active' ? <UserX className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
                           </button>
@@ -377,13 +377,13 @@ export default function EmployeesPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] overflow-hidden">
           {departments.length === 0 ? (
             <EmptyState icon={Building2} title="No departments created" description="Organize employees into departments for filtering and reporting." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[13px]">
-                <thead className="bg-slate-50/80 text-xs font-medium text-slate-500 border-b border-slate-200">
+                <thead className="bg-[#08080A]/80 text-xs font-medium text-zinc-400 border-b border-white/[0.08]">
                   <tr>
                     <th className="px-4 py-3">Department</th>
                     <th className="px-4 py-3">Head</th>
@@ -392,21 +392,21 @@ export default function EmployeesPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   {departments.map((dept) => {
                     const count = employees.filter((e) => e.department_id === dept.id).length;
                     return (
-                      <tr key={dept.id} className="hover:bg-slate-50/70">
-                        <td className="px-4 py-3 font-semibold text-slate-900">{dept.name}</td>
-                        <td className="px-4 py-3 text-slate-600">{dept.head_name || '—'}</td>
-                        <td className="px-4 py-3 text-slate-500">{dept.description || '—'}</td>
-                        <td className="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">{count}</td>
+                      <tr key={dept.id} className="hover:bg-white/[0.03]">
+                        <td className="px-4 py-3 font-semibold text-white">{dept.name}</td>
+                        <td className="px-4 py-3 text-zinc-300">{dept.head_name || '—'}</td>
+                        <td className="px-4 py-3 text-zinc-400">{dept.description || '—'}</td>
+                        <td className="px-4 py-3 text-right font-semibold text-white tabular-nums">{count}</td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => setDeptModal({ ...dept })}
-                              className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                              className="inline-flex h-8 items-center rounded-lg border border-white/10 bg-[#08080A] px-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.06]"
                             >
                               Edit
                             </button>
@@ -414,7 +414,7 @@ export default function EmployeesPage() {
                               type="button"
                               onClick={() => handleDeleteDept(dept)}
                               aria-label="Delete department"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#08080A] text-zinc-400 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -437,10 +437,10 @@ export default function EmployeesPage() {
           onClose={() => setInviteOpen(false)}
           footer={
             <>
-              <button type="button" onClick={() => setInviteOpen(false)} className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <button type="button" onClick={() => setInviteOpen(false)} className="h-9 rounded-lg border border-white/10 bg-[#08080A] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.06]">
                 Cancel
               </button>
-              <button type="submit" form="invite-form" disabled={saving} className="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+              <button type="submit" form="invite-form" disabled={saving} className="h-9 rounded-lg bg-orange-500 px-4 text-xs font-semibold text-zinc-950 hover:bg-orange-400 disabled:opacity-60">
                 {saving ? 'Sending invite...' : 'Send Invitation'}
               </button>
             </>
@@ -502,10 +502,10 @@ export default function EmployeesPage() {
           onClose={() => setEditingEmployee(null)}
           footer={
             <>
-              <button type="button" onClick={() => setEditingEmployee(null)} className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <button type="button" onClick={() => setEditingEmployee(null)} className="h-9 rounded-lg border border-white/10 bg-[#08080A] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.06]">
                 Cancel
               </button>
-              <button type="submit" form="edit-emp-form" disabled={saving} className="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+              <button type="submit" form="edit-emp-form" disabled={saving} className="h-9 rounded-lg bg-orange-500 px-4 text-xs font-semibold text-zinc-950 hover:bg-orange-400 disabled:opacity-60">
                 {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </>
@@ -574,7 +574,7 @@ export default function EmployeesPage() {
             <button
               type="button"
               onClick={() => { setEditingEmployee({ ...viewingEmployee }); setViewingEmployee(null); }}
-              className="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="h-9 rounded-lg bg-orange-500 px-4 text-xs font-semibold text-zinc-950 hover:bg-orange-400"
             >
               Edit Profile
             </button>
@@ -583,18 +583,18 @@ export default function EmployeesPage() {
           <div className="mb-5 flex items-center gap-3.5">
             <Avatar name={viewingEmployee.full_name || viewingEmployee.email} url={viewingEmployee.avatar_url} />
             <div>
-              <p className="text-sm font-semibold text-slate-900">{viewingEmployee.designation || 'Employee'}</p>
-              <p className="text-xs text-slate-500">{viewingEmployee.department?.name || 'Unassigned'} · {viewingEmployee.employment_status}</p>
+              <p className="text-sm font-semibold text-white">{viewingEmployee.designation || 'Employee'}</p>
+              <p className="text-xs text-zinc-400">{viewingEmployee.department?.name || 'Unassigned'} · {viewingEmployee.employment_status}</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4 text-sm">
-            <div><span className="text-xs text-slate-500">Employee ID</span><p className="font-[var(--font-mono)] font-medium text-slate-900">{viewingEmployee.employee_id || '—'}</p></div>
-            <div><span className="text-xs text-slate-500">Phone</span><p className="font-medium text-slate-900">{viewingEmployee.phone || '—'}</p></div>
-            <div><span className="text-xs text-slate-500">Joining Date</span><p className="font-medium text-slate-900">{formatShortDate(viewingEmployee.joining_date, timezone)}</p></div>
-            <div><span className="text-xs text-slate-500">Role</span><p className="font-medium capitalize text-slate-900">{viewingEmployee.role}</p></div>
+            <div><span className="text-xs text-zinc-500">Employee ID</span><p className="font-[var(--font-mono)] font-medium text-white">{viewingEmployee.employee_id || '—'}</p></div>
+            <div><span className="text-xs text-zinc-500">Phone</span><p className="font-medium text-white">{viewingEmployee.phone || '—'}</p></div>
+            <div><span className="text-xs text-zinc-500">Joining Date</span><p className="font-medium text-white">{formatShortDate(viewingEmployee.joining_date, timezone)}</p></div>
+            <div><span className="text-xs text-zinc-500">Role</span><p className="font-medium capitalize text-white">{viewingEmployee.role}</p></div>
             <div className="col-span-2">
-              <span className="text-xs text-slate-500">Assigned Schedule</span>
-              <p className="font-medium text-slate-900">
+              <span className="text-xs text-zinc-500">Assigned Schedule</span>
+              <p className="font-medium text-white">
                 {viewingEmployee.schedule
                   ? `${viewingEmployee.schedule.name} (${formatTimeOfDay(viewingEmployee.schedule.start_time)} – ${formatTimeOfDay(viewingEmployee.schedule.end_time)})`
                   : 'Default company schedule'}
@@ -610,10 +610,10 @@ export default function EmployeesPage() {
           onClose={() => setDeptModal(null)}
           footer={
             <>
-              <button type="button" onClick={() => setDeptModal(null)} className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <button type="button" onClick={() => setDeptModal(null)} className="h-9 rounded-lg border border-white/10 bg-[#08080A] px-4 text-xs font-semibold text-zinc-200 hover:bg-white/[0.06]">
                 Cancel
               </button>
-              <button type="submit" form="dept-form" disabled={saving} className="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+              <button type="submit" form="dept-form" disabled={saving} className="h-9 rounded-lg bg-orange-500 px-4 text-xs font-semibold text-zinc-950 hover:bg-orange-400 disabled:opacity-60">
                 {saving ? 'Saving...' : 'Save Department'}
               </button>
             </>
@@ -632,7 +632,7 @@ export default function EmployeesPage() {
               <label className={LABEL_CLS}>Description</label>
               <textarea
                 rows={3}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/12"
+                className="w-full rounded-lg border border-white/10 bg-[#08080A] px-3 py-2 text-sm text-white outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
                 value={deptModal.description || ''}
                 onChange={(e) => setDeptModal({ ...deptModal, description: e.target.value })}
               />

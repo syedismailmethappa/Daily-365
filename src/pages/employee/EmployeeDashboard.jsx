@@ -157,30 +157,30 @@ export default function EmployeeDashboard() {
     <AppShell pageTitle="Dashboard">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-white">
             {getGreeting(timezone)}, {displayName.split(' ')[0]}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-zinc-400">
             {orgName} · {formatDisplayDate(clock, timezone)} · {scheduleLabel}
           </p>
         </div>
         <Link
           to="/leave"
-          className="inline-flex h-9 w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+          className="inline-flex h-9 w-fit items-center gap-2 rounded-lg border border-white/10 bg-[#0E0E10] px-4 text-[13px] font-semibold text-zinc-200 hover:bg-white/[0.06] transition-colors"
         >
-          <CalendarDays className="h-4 w-4 text-slate-500" />
+          <CalendarDays className="h-4 w-4 text-orange-400" />
           Apply for Leave
         </Link>
       </div>
 
       {error && (
-        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+        <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>
       )}
 
       {/* Prominent Attendance Action Card */}
-      <section className="mb-6 flex flex-col justify-between gap-6 rounded-2xl border border-indigo-900/10 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 sm:p-7 text-white lg:flex-row lg:items-center">
+      <section className="mb-6 flex flex-col justify-between gap-6 rounded-2xl border border-orange-500/25 bg-gradient-to-br from-[#0E0E10] via-[#12100E] to-[#1F1006] p-6 sm:p-7 text-white lg:flex-row lg:items-center">
         <div>
-          <p className="text-xs font-semibold text-indigo-300">Today's attendance</p>
+          <p className="text-xs font-semibold text-orange-400">Today's attendance</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
             {completedToday
               ? 'Attendance completed'
@@ -188,7 +188,7 @@ export default function EmployeeDashboard() {
                 ? 'Currently checked in'
                 : 'Ready to start your day?'}
           </h2>
-          <p className="mt-1.5 text-sm text-slate-300">
+          <p className="mt-1.5 text-sm text-zinc-300">
             {todayRecord
               ? `Status: ${formatStatusLabel(todayRecord.status)}`
               : activeShift
@@ -197,20 +197,20 @@ export default function EmployeeDashboard() {
           </p>
           <div className="mt-5 flex flex-wrap gap-6 text-sm">
             <div>
-              <span className="block text-xs text-slate-400">Check-in</span>
-              <span className="font-[var(--font-mono)] font-semibold tabular-nums">
+              <span className="block text-xs text-zinc-400">Check-in</span>
+              <span className="font-[var(--font-mono)] font-semibold text-white tabular-nums">
                 {formatTime((activeShift || todayRecord)?.check_in_at, timezone)}
               </span>
             </div>
             <div>
-              <span className="block text-xs text-slate-400">Check-out</span>
-              <span className="font-[var(--font-mono)] font-semibold tabular-nums">
+              <span className="block text-xs text-zinc-400">Check-out</span>
+              <span className="font-[var(--font-mono)] font-semibold text-white tabular-nums">
                 {formatTime(todayRecord?.check_out_at, timezone)}
               </span>
             </div>
             <div>
-              <span className="block text-xs text-slate-400">Working hours</span>
-              <span className="font-[var(--font-mono)] font-semibold tabular-nums">
+              <span className="block text-xs text-zinc-400">Working hours</span>
+              <span className="font-[var(--font-mono)] font-semibold text-white tabular-nums">
                 {formatMinutes(todayRecord?.total_work_minutes)}
               </span>
             </div>
@@ -231,7 +231,7 @@ export default function EmployeeDashboard() {
             <button
               type="button"
               disabled
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-emerald-600/90 px-6 text-sm font-semibold text-white cursor-default"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-emerald-500/90 px-6 text-sm font-semibold text-zinc-950 cursor-default"
             >
               <CheckCircle2 className="h-4 w-4" /> ATTENDANCE COMPLETED
             </button>
@@ -240,7 +240,7 @@ export default function EmployeeDashboard() {
               type="button"
               onClick={handleAttendanceAction}
               disabled={submitting || !configured || schemaMissing}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-red-500 px-7 text-sm font-semibold text-white shadow-lg shadow-red-900/30 hover:bg-red-600 transition-colors disabled:opacity-60"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-red-500 px-7 text-sm font-semibold text-white shadow-lg shadow-red-950/40 hover:bg-red-400 transition-colors disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
               {submitting ? 'Recording...' : 'CHECK OUT'}
@@ -250,7 +250,7 @@ export default function EmployeeDashboard() {
               type="button"
               onClick={handleAttendanceAction}
               disabled={submitting || !configured || schemaMissing}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-indigo-500 px-7 text-sm font-semibold text-white shadow-lg shadow-indigo-900/40 hover:bg-indigo-400 transition-colors disabled:opacity-60"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-orange-500 px-7 text-sm font-semibold text-zinc-950 shadow-lg shadow-orange-950/40 hover:bg-orange-400 transition-colors disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
               {submitting ? 'Recording...' : 'CHECK IN'}
@@ -270,25 +270,25 @@ export default function EmployeeDashboard() {
           </>
         ) : (
           <>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <span className="text-[13px] font-medium text-slate-500">Monthly Attendance</span>
-              <p className="mt-2.5 text-3xl font-bold text-slate-900 tabular-nums">{metrics.pct}%</p>
-              <p className="mt-1 text-xs text-slate-500">{metrics.scheduledDays} scheduled days</p>
+            <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5 transition-colors hover:border-white/15">
+              <span className="text-[13px] font-medium text-zinc-400">Monthly Attendance</span>
+              <p className="mt-2.5 text-3xl font-bold text-orange-400 tabular-nums">{metrics.pct}%</p>
+              <p className="mt-1 text-xs text-zinc-500">{metrics.scheduledDays} scheduled days</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <span className="text-[13px] font-medium text-slate-500">Present Days</span>
-              <p className="mt-2.5 text-3xl font-bold text-emerald-600 tabular-nums">{metrics.presentDays}</p>
-              <p className="mt-1 text-xs text-slate-500">{metrics.lateDays} late · {formatMinutes(metrics.totalMinutes)} total</p>
+            <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5 transition-colors hover:border-white/15">
+              <span className="text-[13px] font-medium text-zinc-400">Present Days</span>
+              <p className="mt-2.5 text-3xl font-bold text-emerald-400 tabular-nums">{metrics.presentDays}</p>
+              <p className="mt-1 text-xs text-zinc-500">{metrics.lateDays} late · {formatMinutes(metrics.totalMinutes)} total</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <span className="text-[13px] font-medium text-slate-500">Absent Days</span>
-              <p className="mt-2.5 text-3xl font-bold text-red-600 tabular-nums">{metrics.absentDays}</p>
-              <p className="mt-1 text-xs text-slate-500">{metrics.approvedLeaveDays} approved leave day(s)</p>
+            <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5 transition-colors hover:border-white/15">
+              <span className="text-[13px] font-medium text-zinc-400">Absent Days</span>
+              <p className="mt-2.5 text-3xl font-bold text-red-400 tabular-nums">{metrics.absentDays}</p>
+              <p className="mt-1 text-xs text-zinc-500">{metrics.approvedLeaveDays} approved leave day(s)</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <span className="text-[13px] font-medium text-slate-500">Pending Leave Requests</span>
-              <p className="mt-2.5 text-3xl font-bold text-amber-600 tabular-nums">{metrics.pendingLeaves}</p>
-              <Link to="/leave" className="mt-1 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-700">
+            <div className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5 transition-colors hover:border-white/15">
+              <span className="text-[13px] font-medium text-zinc-400">Pending Leave Requests</span>
+              <p className="mt-2.5 text-3xl font-bold text-amber-400 tabular-nums">{metrics.pendingLeaves}</p>
+              <Link to="/leave" className="mt-1 inline-block text-xs font-medium text-orange-400 hover:text-orange-300">
                 View leave balance →
               </Link>
             </div>
@@ -297,10 +297,10 @@ export default function EmployeeDashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-slate-900">Recent attendance</h2>
-            <Link to="/attendance" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Open calendar</Link>
+            <h2 className="text-[15px] font-semibold text-white">Recent attendance</h2>
+            <Link to="/attendance" className="text-xs font-semibold text-orange-400 hover:text-orange-300">Open calendar</Link>
           </div>
           {monthRecords.length === 0 ? (
             <EmptyState icon={Clock} title="No records this month" description="Check in above to start recording your monthly attendance." />
@@ -308,7 +308,7 @@ export default function EmployeeDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-slate-100 text-xs font-medium text-slate-500">
+                  <tr className="border-b border-white/[0.08] text-xs font-medium text-zinc-500">
                     <th className="py-2.5 pr-3">Date</th>
                     <th className="py-2.5 pr-3">Check In</th>
                     <th className="py-2.5 pr-3">Check Out</th>
@@ -316,13 +316,13 @@ export default function EmployeeDashboard() {
                     <th className="py-2.5 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   {monthRecords.slice(0, 7).map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 pr-3 font-medium text-slate-900 tabular-nums whitespace-nowrap">{formatShortDate(row.work_date, timezone)}</td>
-                      <td className="py-2.5 pr-3 font-[var(--font-mono)] text-xs text-slate-600 tabular-nums whitespace-nowrap">{formatTime(row.check_in_at, timezone)}</td>
-                      <td className="py-2.5 pr-3 font-[var(--font-mono)] text-xs text-slate-600 tabular-nums whitespace-nowrap">{formatTime(row.check_out_at, timezone)}</td>
-                      <td className="py-2.5 pr-3 text-right font-[var(--font-mono)] text-xs text-slate-700 tabular-nums whitespace-nowrap">{formatMinutes(row.total_work_minutes)}</td>
+                    <tr key={row.id} className="hover:bg-white/[0.03]">
+                      <td className="py-2.5 pr-3 font-medium text-white tabular-nums whitespace-nowrap">{formatShortDate(row.work_date, timezone)}</td>
+                      <td className="py-2.5 pr-3 font-[var(--font-mono)] text-xs text-zinc-300 tabular-nums whitespace-nowrap">{formatTime(row.check_in_at, timezone)}</td>
+                      <td className="py-2.5 pr-3 font-[var(--font-mono)] text-xs text-zinc-300 tabular-nums whitespace-nowrap">{formatTime(row.check_out_at, timezone)}</td>
+                      <td className="py-2.5 pr-3 text-right font-[var(--font-mono)] text-xs text-zinc-200 tabular-nums whitespace-nowrap">{formatMinutes(row.total_work_minutes)}</td>
                       <td className="py-2.5 text-right whitespace-nowrap">
                         <span className="text-xs font-semibold" style={{ color: ATTENDANCE_STATUS[row.status]?.color }}>
                           {formatStatusLabel(row.status)}
@@ -336,27 +336,27 @@ export default function EmployeeDashboard() {
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-white/[0.08] bg-[#0E0E10] p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-slate-900">Recent leave requests</h2>
-            <Link to="/leave" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">View all</Link>
+            <h2 className="text-[15px] font-semibold text-white">Recent leave requests</h2>
+            <Link to="/leave" className="text-xs font-semibold text-orange-400 hover:text-orange-300">View all</Link>
           </div>
           {leaves.length === 0 ? (
             <EmptyState icon={CalendarDays} title="No leave requests yet" description="Submit a leave request whenever you need time off." />
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-white/[0.06]">
               {leaves.slice(0, 5).map((item) => (
                 <div key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
                   <div>
-                    <p className="text-sm font-medium text-slate-900">{formatLeaveTypeLabel(item.leave_type)}</p>
-                    <p className="text-xs text-slate-500 tabular-nums">
+                    <p className="text-sm font-medium text-white">{formatLeaveTypeLabel(item.leave_type)}</p>
+                    <p className="text-xs text-zinc-400 tabular-nums">
                       {formatShortDate(item.start_date, timezone)} – {formatShortDate(item.end_date, timezone)} · {item.number_of_days}d
                     </p>
                   </div>
                   <span
                     className="text-xs font-semibold capitalize"
                     style={{
-                      color: item.status === 'approved' ? '#16a34a' : item.status === 'rejected' ? '#ef4444' : '#d97706',
+                      color: item.status === 'approved' ? '#4ade80' : item.status === 'rejected' ? '#f87171' : '#fbbf24',
                     }}
                   >
                     {item.status}

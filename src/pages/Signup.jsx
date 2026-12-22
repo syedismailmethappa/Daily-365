@@ -80,10 +80,10 @@ export default function Signup() {
             Full name
           </label>
           <div
-            className={`flex h-11 items-center rounded-lg border bg-[#08080A] transition-all ${
+            className={`flex h-11 items-center rounded-lg border bg-black/35 md:bg-[#08080A] transition-all ${
               errors.name
                 ? 'border-red-500/70 focus-within:border-red-400 focus-within:ring-3 focus-within:ring-red-500/20'
-                : 'border-white/10 hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
+                : 'border-white/20 md:border-white/10 hover:border-white/30 md:hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
             }`}
           >
             <User className="ml-3.5 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
@@ -109,10 +109,10 @@ export default function Signup() {
               Work email
             </label>
             <div
-              className={`flex h-11 items-center rounded-lg border bg-[#08080A] transition-all ${
+              className={`flex h-11 items-center rounded-lg border bg-black/35 md:bg-[#08080A] transition-all ${
                 errors.email
                   ? 'border-red-500/70 focus-within:border-red-400 focus-within:ring-3 focus-within:ring-red-500/20'
-                  : 'border-white/10 hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
+                  : 'border-white/20 md:border-white/10 hover:border-white/30 md:hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
               }`}
             >
               <Mail className="ml-3 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
@@ -137,7 +137,7 @@ export default function Signup() {
             <label htmlFor="company-name" className="block text-[13px] font-medium text-zinc-300">
               Organization
             </label>
-            <div className="flex h-11 items-center rounded-lg border border-white/10 bg-[#08080A] transition-all hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20">
+            <div className="flex h-11 items-center rounded-lg border border-white/20 bg-black/35 transition-all hover:border-white/30 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20 md:border-white/10 md:bg-[#08080A] md:hover:border-white/20">
               <Building2 className="ml-3 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
               <input
                 id="company-name"
@@ -208,7 +208,7 @@ export default function Signup() {
                 setTerms(e.target.checked);
                 setErrors({ ...errors, terms: '' });
               }}
-              className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#08080A] accent-orange-500"
+              className="mt-0.5 h-4 w-4 rounded border-white/25 bg-black/35 md:bg-[#08080A] accent-orange-500"
             />
             <span>
               I agree to the{' '}

@@ -39,23 +39,23 @@ export function ToastProvider({ children }) {
           const isSuccess = item.type === 'success';
           const isError = item.type === 'error';
           const Icon = isSuccess ? CheckCircle2 : isError ? AlertCircle : Info;
-          const iconColor = isSuccess ? 'text-emerald-600' : isError ? 'text-red-500' : 'text-indigo-600';
-          const borderColor = isSuccess ? 'border-emerald-200' : isError ? 'border-red-200' : 'border-slate-200';
+          const iconColor = isSuccess ? 'text-emerald-400' : isError ? 'text-red-400' : 'text-orange-400';
+          const borderColor = isSuccess ? 'border-emerald-500/30' : isError ? 'border-red-500/30' : 'border-white/10';
           return (
             <div
               key={item.id}
               role={isError ? 'alert' : 'status'}
-              className={`pointer-events-auto animate-toast-in flex items-start gap-3 rounded-xl border ${borderColor} bg-white px-4 py-3 shadow-lg shadow-slate-900/8`}
+              className={`pointer-events-auto animate-toast-in flex items-start gap-3 rounded-xl border ${borderColor} bg-[#121215] px-4 py-3 shadow-2xl shadow-black/60`}
             >
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
               <div className="min-w-0 flex-1">
-                {item.title && <p className="text-sm font-semibold text-slate-900">{item.title}</p>}
-                <p className="text-sm text-slate-600 leading-snug">{item.message}</p>
+                {item.title && <p className="text-sm font-semibold text-white">{item.title}</p>}
+                <p className="text-sm text-zinc-300 leading-snug">{item.message}</p>
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(item.id)}
-                className="rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-md p-0.5 text-zinc-500 hover:bg-white/[0.06] hover:text-white"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" />

@@ -92,10 +92,10 @@ export default function Login() {
             Work email
           </label>
           <div
-            className={`flex h-11 items-center rounded-lg border bg-[#08080A] transition-all ${
+            className={`flex h-11 items-center rounded-lg border bg-black/35 md:bg-[#08080A] transition-all ${
               errors.email
                 ? 'border-red-500/70 focus-within:border-red-400 focus-within:ring-3 focus-within:ring-red-500/20'
-                : 'border-white/10 hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
+                : 'border-white/20 md:border-white/10 hover:border-white/30 md:hover:border-white/20 focus-within:border-orange-500 focus-within:ring-3 focus-within:ring-orange-500/20'
             }`}
           >
             <Mail className="ml-3.5 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
@@ -138,7 +138,7 @@ export default function Login() {
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="h-4 w-4 rounded border-white/20 bg-[#08080A] accent-orange-500"
+              className="h-4 w-4 rounded border-white/25 bg-black/35 md:bg-[#08080A] accent-orange-500"
             />
             Remember me
           </label>
