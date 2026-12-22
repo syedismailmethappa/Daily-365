@@ -3,13 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  
+
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
-    "build:pages": "node --input-type=module -e \"import { execSync } from 'node:child_process'; import fs from 'node:fs'; execSync('npx vite build', { stdio: 'inherit', env: { ...process.env, VITE_BASE_PATH: process.env.VITE_BASE_PATH || '/mohammed/' } }); fs.copyFileSync('dist/index.html', 'dist/404.html'); fs.writeFileSync('dist/.nojekyll', '');\"",
-    "predeploy": "npm run build:pages",
-    "deploy": "gh-pages -d dist",
+    "build:pages": "vite build --base=/Daily-365/ && node -e \"const fs=require('fs');fs.copyFileSync('dist/index.html','dist/404.html');fs.writeFileSync('dist/.nojekyll','')\"",
     "preview": "vite preview"
+
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
